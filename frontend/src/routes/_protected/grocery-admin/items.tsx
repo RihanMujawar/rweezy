@@ -177,9 +177,15 @@ function GroceryItems() {
       allowed={["grocery_manager", "admin"]}
       hasAny={roles.includes("grocery_manager") || roles.includes("admin")}
     >
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">Items</h1>
+      <div className="page-shell mx-auto max-w-7xl">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="eyebrow">Grocery operations</p>
+            <h1 className="page-title mt-1">Items</h1>
+            <p className="page-subtitle">
+              Manage inventory, pricing, stock levels, and availability.
+            </p>
+          </div>
           <Dialog
             open={open}
             onOpenChange={(o) => {
@@ -188,15 +194,19 @@ function GroceryItems() {
             }}
           >
             <DialogTrigger asChild>
-              <Button onClick={() => setEditing({ is_available: true })} disabled={!storeId}>
+              <Button
+                className="min-h-10"
+                onClick={() => setEditing({ is_available: true })}
+                disabled={!storeId}
+              >
                 <Plus className="mr-2 h-4 w-4" /> Add item
               </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
               <DialogHeader>
                 <DialogTitle>{editing?.id ? "Edit item" : "New item"}</DialogTitle>
               </DialogHeader>
-              <div className="space-y-3">
+              <div className="space-y-4">
                 <div>
                   <Label>Name</Label>
                   <Input
@@ -294,135 +304,189 @@ function GroceryItems() {
         </div>
 
         {loading ? (
-          <p className="mt-4 text-muted-foreground">Loading...</p>
+          <div className="mt-6 space-y-3">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="h-16 animate-pulse rounded-xl border bg-muted/40" />
+            ))}
+          </div>
         ) : !storeId ? (
-          <p className="mt-4 text-muted-foreground">
-            No store yet. Create one in Store dashboard first.
-          </p>
+          <div className="mt-8 rounded-xl border border-dashed bg-card p-10 text-center">
+            <p className="font-medium">No store yet</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Create one in Store dashboard first.
+            </p>
+          </div>
         ) : items.length === 0 ? (
-          <p className="mt-8 rounded-2xl border bg-card p-12 text-center text-muted-foreground">
-            No items yet.
-          </p>
+          <div className="mt-8 rounded-xl border border-dashed bg-card p-12 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10">
+              <PackagePlus className="h-7 w-7 text-primary" />
+            </div>
+            <p className="mt-4 font-semibold">No items yet</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Add your first product to start taking orders.
+            </p>
+          </div>
         ) : (
           <>
             {lowStockItems.length > 0 && (
-              <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900">
-                <div className="flex items-center gap-2 font-semibold">
-                  <AlertTriangle className="h-5 w-5" /> {lowStockItems.length} low stock item
-                  {lowStockItems.length > 1 ? "s" : ""}
+              <div className="mt-6 flex gap-3 rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-sm dark:border-amber-900/60 dark:bg-amber-950/30">
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+                <div>
+                  <p className="font-semibold text-amber-900 dark:text-amber-100">
+                    {lowStockItems.length} low stock item{lowStockItems.length > 1 ? "s" : ""}
+                  </p>
+                  <p className="mt-1 text-amber-800 dark:text-amber-200/90">
+                    Select items and use restock suggestion to raise them to twice the alert level.
+                  </p>
                 </div>
-                <p className="mt-1 text-sm">
-                  Select items and use restock suggestion to raise them to twice the alert level.
-                </p>
               </div>
             )}
 
-            <div className="mt-6 grid gap-3 rounded-lg border bg-card p-4 lg:grid-cols-[1fr_auto]">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge
-                  variant={categoryFilter === "all" ? "default" : "secondary"}
-                  className="cursor-pointer"
-                  onClick={() => setCategoryFilter("all")}
-                >
-                  All
-                </Badge>
-                {categories.map((category) => (
+            <div className="mt-6 surface-card p-4">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="mr-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    Category
+                  </span>
                   <Badge
-                    key={category}
-                    variant={categoryFilter === category ? "default" : "secondary"}
+                    variant={categoryFilter === "all" ? "default" : "secondary"}
                     className="cursor-pointer"
-                    onClick={() => setCategoryFilter(category)}
+                    onClick={() => setCategoryFilter("all")}
                   >
-                    {category}
+                    All
                   </Badge>
-                ))}
+                  {categories.map((category) => (
+                    <Badge
+                      key={category}
+                      variant={categoryFilter === category ? "default" : "secondary"}
+                      className="cursor-pointer"
+                      onClick={() => setCategoryFilter(category)}
+                    >
+                      {category}
+                    </Badge>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Input
+                    type="number"
+                    value={pricePercent}
+                    onChange={(event) => setPricePercent(Number(event.target.value))}
+                    className="h-9 w-20"
+                    aria-label="Bulk price percentage"
+                  />
+                  <Button variant="outline" size="sm" className="h-9" onClick={bulkAdjustPrices}>
+                    Adjust prices %
+                  </Button>
+                  <Button variant="outline" size="sm" className="h-9" onClick={restockSelected}>
+                    <PackagePlus className="mr-2 h-4 w-4" /> Restock suggestion
+                  </Button>
+                </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Input
-                  type="number"
-                  value={pricePercent}
-                  onChange={(event) => setPricePercent(Number(event.target.value))}
-                  className="h-10 w-24"
-                  aria-label="Bulk price percentage"
-                />
-                <Button variant="outline" onClick={bulkAdjustPrices}>
-                  Adjust prices %
-                </Button>
-                <Button variant="outline" onClick={restockSelected}>
-                  <PackagePlus className="mr-2 h-4 w-4" /> Restock suggestion
-                </Button>
+              <div className="mt-3 flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
+                <span>
+                  {visibleItems.length} item{visibleItems.length === 1 ? "" : "s"} shown
+                </span>
+                <span>{selected.size} selected</span>
               </div>
             </div>
 
-            <div className="mt-6 grid gap-3">
-              {visibleItems.map((item) => {
-                const lowStock =
-                  Number(item.stock_quantity ?? 0) <= Number(item.low_stock_threshold ?? 5);
-                return (
-                  <div
-                    key={item.id}
-                    className="flex items-center gap-4 rounded-xl border bg-card p-4"
-                  >
-                    <Checkbox
-                      checked={selected.has(item.id)}
-                      onCheckedChange={() => toggleSelected(item.id)}
-                      aria-label={`Select ${item.name}`}
-                    />
-                    <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg bg-muted">
-                      {item.image_url && (
-                        <img
-                          src={item.image_url}
-                          alt={item.name}
-                          className="h-full w-full object-cover"
+            <div className="mt-4 overflow-hidden rounded-xl border bg-card shadow-sm">
+              <div className="divide-y">
+                {visibleItems.map((item) => {
+                  const lowStock =
+                    Number(item.stock_quantity ?? 0) <= Number(item.low_stock_threshold ?? 5);
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex flex-col gap-4 p-4 transition-colors hover:bg-muted/20 sm:flex-row sm:items-center"
+                    >
+                      <div className="flex min-w-0 flex-1 items-start gap-3">
+                        <Checkbox
+                          checked={selected.has(item.id)}
+                          onCheckedChange={() => toggleSelected(item.id)}
+                          aria-label={`Select ${item.name}`}
+                          className="mt-1"
                         />
-                      )}
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="font-semibold">{item.name}</h3>
-                      <p className="text-sm text-muted-foreground">
-                        ₹{Number(item.price).toFixed(2)} {item.category && `· ${item.category}`}{" "}
-                        {item.aisle_location && `· ${item.aisle_location}`}
-                      </p>
-                      <div className="mt-1 flex flex-wrap gap-2">
-                        <Badge variant={lowStock ? "destructive" : "secondary"}>
-                          Stock {item.stock_quantity ?? 0}
-                        </Badge>
-                        {item.expiry_date && (
-                          <Badge variant="outline">Expires {item.expiry_date}</Badge>
-                        )}
+                        <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border bg-muted">
+                          {item.image_url ? (
+                            <img
+                              src={item.image_url}
+                              alt={item.name}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center text-muted-foreground/40">
+                              <PackagePlus className="h-5 w-5" />
+                            </div>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="truncate font-semibold">{item.name}</h3>
+                            {!item.is_available && <Badge variant="secondary">Unavailable</Badge>}
+                            {lowStock && <Badge variant="destructive">Low stock</Badge>}
+                          </div>
+                          <p className="mt-0.5 text-sm text-muted-foreground">
+                            <span className="font-medium text-foreground">
+                              ₹{Number(item.price).toFixed(2)}
+                            </span>
+                            {item.category && <span> · {item.category}</span>}
+                            {item.aisle_location && <span> · Aisle {item.aisle_location}</span>}
+                          </p>
+                          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                            <span
+                              className={`inline-flex items-center rounded-md border px-2 py-0.5 ${lowStock ? "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300" : "bg-muted/40 text-muted-foreground"}`}
+                            >
+                              Stock {item.stock_quantity ?? 0}
+                            </span>
+                            <span className="inline-flex items-center rounded-md border bg-muted/40 px-2 py-0.5 text-muted-foreground">
+                              Alert at {item.low_stock_threshold ?? 5}
+                            </span>
+                            {item.expiry_date && (
+                              <span className="inline-flex items-center rounded-md border bg-muted/40 px-2 py-0.5 text-muted-foreground">
+                                Expires {item.expiry_date}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3 self-end sm:self-auto">
+                        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <Switch
+                            checked={item.is_available}
+                            onCheckedChange={() => toggle(item)}
+                            aria-label={`Toggle ${item.name}`}
+                          />
+                          <span className="hidden sm:inline">
+                            {item.is_available ? "On" : "Off"}
+                          </span>
+                        </label>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-9 w-9"
+                          aria-label={`Edit ${item.name}`}
+                          onClick={() => {
+                            setEditing(item);
+                            setOpen(true);
+                          }}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-9 w-9 text-muted-foreground hover:text-destructive"
+                          aria-label={`Delete ${item.name}`}
+                          onClick={() => del(item.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Switch
-                        checked={item.is_available}
-                        onCheckedChange={() => toggle(item)}
-                        aria-label={`Toggle ${item.name}`}
-                      />
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        className="h-11 w-11"
-                        aria-label={`Edit ${item.name}`}
-                        onClick={() => {
-                          setEditing(item);
-                          setOpen(true);
-                        }}
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        className="h-11 w-11"
-                        aria-label={`Delete ${item.name}`}
-                        onClick={() => del(item.id)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           </>
         )}

@@ -38,52 +38,40 @@ export const Route = createFileRoute("/_protected/app/")({
   component: AppHome,
 });
 
-const bentoActions = [
+const services = [
   {
     to: "/app/food",
     title: "Food Delivery",
     desc: "Gourmet meals from top-rated local kitchens.",
     icon: UtensilsCrossed,
-    className: "md:col-span-2 md:row-span-2",
-    image:
-      "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=80",
-    meta: "Quick Bites",
-    color: "from-orange-500/20 to-red-500/20",
+    tint: "bg-orange-500/10 text-orange-600 dark:text-orange-400",
+    meta: "Quick bites",
   },
   {
     to: "/app/grocery",
     title: "Groceries",
     desc: "Daily essentials at your doorstep.",
     icon: ShoppingBasket,
-    className: "md:col-span-2",
-    image:
-      "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=80",
-    meta: "Fresh Daily",
-    color: "from-emerald-500/20 to-teal-500/20",
+    tint: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    meta: "Fresh daily",
   },
   {
     to: "/app/ride",
     title: "Quick Ride",
-    desc: "Bikes & Cars in minutes.",
+    desc: "Bikes & cars in minutes.",
     icon: Bike,
-    className: "md:col-span-1",
-    image:
-      "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=900&q=80",
-    meta: "Safe Travel",
-    color: "from-blue-500/20 to-indigo-500/20",
+    tint: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+    meta: "Safe travel",
   },
   {
     to: "/app/package",
     title: "Courier",
     desc: "Send anything, anywhere.",
     icon: Package,
-    className: "md:col-span-1",
-    image:
-      "https://images.unsplash.com/photo-1580674285054-bed31e145f59?auto=format&fit=crop&w=1200&q=80",
-    meta: "Fast Link",
-    color: "from-purple-500/20 to-pink-500/20",
+    tint: "bg-violet-500/10 text-violet-600 dark:text-violet-400",
+    meta: "Fast link",
   },
-];
+] as const;
 
 interface CatalogItem {
   id: string;
@@ -111,22 +99,22 @@ function ItemCarousel({
   loading: boolean;
 }) {
   return (
-    <section className="mt-12">
-      <div className="mb-6 flex items-end justify-between gap-4">
+    <section className="mt-10">
+      <div className="mb-5 flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <TrendingUp className="h-4 w-4 text-primary" />
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Trending Now
+          <div className="mb-1 flex items-center gap-1.5">
+            <TrendingUp className="h-3.5 w-3.5 text-primary" />
+            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              Trending now
             </span>
           </div>
-          <h2 className="text-2xl font-bold tracking-tight md:text-3xl">{title}</h2>
+          <h2 className="text-xl font-bold tracking-tight md:text-2xl">{title}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
         </div>
-        <Button asChild variant="ghost" className="group shrink-0 hover:bg-primary/5">
+        <Button asChild variant="ghost" size="sm" className="group shrink-0">
           <Link to={to}>
-            Explore all{" "}
-            <ChevronRight className="ml-1 h-4 w-4 transition-transform group-hover:translate-x-1" />
+            Explore all
+            <ChevronRight className="ml-1 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </Button>
       </div>
@@ -135,23 +123,23 @@ function ItemCarousel({
         <CarouselContent className="-ml-4">
           {loading ? (
             Array.from({ length: 4 }).map((_, index) => (
-              <CarouselItem key={index} className="pl-4 basis-[70%] sm:basis-1/2 lg:basis-1/4">
-                <div className="overflow-hidden rounded-2xl border bg-card/30 backdrop-blur-sm p-3">
-                  <div className="aspect-[4/3] bg-muted animate-pulse rounded-xl" />
+              <CarouselItem key={index} className="basis-[70%] pl-4 sm:basis-1/2 lg:basis-1/4">
+                <div className="overflow-hidden rounded-xl border bg-card p-3">
+                  <div className="aspect-[4/3] animate-pulse rounded-lg bg-muted" />
                   <div className="mt-4 space-y-3">
-                    <div className="h-5 bg-muted animate-pulse rounded-md w-3/4" />
-                    <div className="h-4 bg-muted animate-pulse rounded-md w-1/2" />
-                    <div className="flex justify-between items-center mt-4">
-                      <div className="h-6 bg-muted animate-pulse rounded-md w-1/4" />
-                      <div className="h-8 bg-muted animate-pulse rounded-full w-1/4" />
+                    <div className="h-5 w-3/4 animate-pulse rounded-md bg-muted" />
+                    <div className="h-4 w-1/2 animate-pulse rounded-md bg-muted" />
+                    <div className="mt-4 flex items-center justify-between">
+                      <div className="h-6 w-1/4 animate-pulse rounded-md bg-muted" />
+                      <div className="h-8 w-1/4 animate-pulse rounded-full bg-muted" />
                     </div>
                   </div>
                 </div>
               </CarouselItem>
             ))
           ) : items.length === 0 ? (
-            <div className="w-full py-16 text-center text-sm text-muted-foreground border border-dashed rounded-2xl bg-card/10 backdrop-blur-sm mx-4">
-              <Sparkles className="h-8 w-8 mx-auto mb-3 opacity-20" />
+            <div className="mx-4 w-full rounded-xl border border-dashed bg-card/50 py-14 text-center text-sm text-muted-foreground">
+              <Sparkles className="mx-auto mb-3 h-7 w-7 opacity-30" />
               No items available in your current area.
             </div>
           ) : (
@@ -165,11 +153,11 @@ function ItemCarousel({
                   : "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80");
 
               return (
-                <CarouselItem key={item.id} className="pl-4 basis-[70%] sm:basis-1/2 lg:basis-1/4">
+                <CarouselItem key={item.id} className="basis-[70%] pl-4 sm:basis-1/2 lg:basis-1/4">
                   <motion.div
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.05 }}
+                    transition={{ delay: index * 0.04 }}
                   >
                     <Link
                       to={to === "/app/food" ? "/app/food/$restaurantId" : "/app/grocery/$storeId"}
@@ -178,36 +166,32 @@ function ItemCarousel({
                           ? { restaurantId: item.restaurant_id || "" }
                           : { storeId: item.store_id || "" }
                       }
-                      className="group block overflow-hidden rounded-2xl border bg-card/40 backdrop-blur-xl shadow-sm transition-all duration-500 hover:border-primary/30 hover:shadow-2xl hover:shadow-primary/5 hover:-translate-y-1"
+                      className="group block overflow-hidden rounded-xl border bg-card shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
                     >
-                      <div className="relative aspect-[4/3] overflow-hidden">
+                      <div className="relative aspect-[4/3] overflow-hidden bg-muted">
                         <img
                           src={imageUrl}
                           alt={item.name}
-                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                         {item.category && (
-                          <Badge className="absolute top-3 left-3 bg-white/10 backdrop-blur-md border-white/20 text-white font-medium">
+                          <Badge className="absolute left-2.5 top-2.5 border-white/20 bg-black/45 text-white backdrop-blur-sm">
                             {item.category}
                           </Badge>
                         )}
                       </div>
-                      <div className="p-4">
-                        <h3 className="line-clamp-1 text-base font-bold leading-tight group-hover:text-primary transition-colors">
+                      <div className="p-3.5">
+                        <h3 className="line-clamp-1 text-sm font-bold leading-tight transition-colors group-hover:text-primary">
                           {item.name}
                         </h3>
-                        <p className="mt-1 truncate text-xs text-muted-foreground flex items-center gap-1">
-                          <MapPin className="h-3 w-3" /> {placeName}
+                        <p className="mt-1 flex items-center gap-1 truncate text-xs text-muted-foreground">
+                          <MapPin className="h-3 w-3 shrink-0" /> {placeName}
                         </p>
-                        <div className="mt-4 flex items-center justify-between">
-                          <span className="text-lg font-black tracking-tight">₹{item.price}</span>
-                          <Button
-                            size="sm"
-                            className="rounded-full h-8 px-4 bg-primary text-primary-foreground opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300"
-                          >
-                            Add
-                          </Button>
+                        <div className="mt-3 flex items-center justify-between">
+                          <span className="text-base font-bold tracking-tight">₹{item.price}</span>
+                          <span className="inline-flex h-7 items-center rounded-md bg-primary px-2.5 text-[11px] font-semibold text-primary-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                            View
+                          </span>
                         </div>
                       </div>
                     </Link>
@@ -219,8 +203,8 @@ function ItemCarousel({
         </CarouselContent>
         {!loading && items.length > 0 && (
           <div className="hidden sm:block">
-            <CarouselPrevious className="left-4 bg-background/80 backdrop-blur-md border-border/50" />
-            <CarouselNext className="right-4 bg-background/80 backdrop-blur-md border-border/50" />
+            <CarouselPrevious className="left-2 border-border bg-card" />
+            <CarouselNext className="right-2 border-border bg-card" />
           </div>
         )}
       </Carousel>
@@ -251,13 +235,13 @@ function AppHome() {
 
     api.catalog
       .getPopularFoodItems(loc ? { ...loc, townName: address } : undefined)
-      .then(({ items }) => setFoodItems(items || []))
+      .then(({ items }) => setFoodItems((items as CatalogItem[] | undefined) || []))
       .catch((err) => console.error("Error fetching food:", err))
       .finally(() => setLoadingFood(false));
 
     api.catalog
       .getPopularGroceryItems(loc)
-      .then(({ items }) => setGroceryItems(items || []))
+      .then(({ items }) => setGroceryItems((items as CatalogItem[] | undefined) || []))
       .catch((err) => console.error("Error fetching grocery:", err))
       .finally(() => setLoadingGrocery(false));
   };
@@ -285,112 +269,125 @@ function AppHome() {
 
   const greeting = useMemo(() => {
     const hour = new Date().getHours();
-    if (hour < 12) return "Good Morning";
-    if (hour < 17) return "Good Afternoon";
-    return "Good Evening";
+    if (hour < 12) return "Good morning";
+    if (hour < 17) return "Good afternoon";
+    return "Good evening";
   }, []);
 
+  const displayName = user?.email?.split("@")[0] || "there";
+
   return (
-    <div className="min-h-screen bg-background pb-20">
-      <div className="container mx-auto px-4 py-6 md:py-10">
+    <div className="min-h-screen bg-transparent">
+      <div className="page-shell mx-auto max-w-7xl">
         {user?.id && <OnboardingDialog userId={user.id} email={user.email} />}
         <ManualLocationDialog open={needsManualEntry} onOpenChange={setNeedsManualEntry} />
 
-        {/* Header Section */}
-        <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="space-y-1"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="min-w-0"
           >
-            <h1 className="text-3xl font-black tracking-tight md:text-5xl lg:text-6xl bg-gradient-to-r from-foreground to-foreground/60 bg-clip-text text-transparent">
-              {greeting}, {user?.email?.split("@")[0] || "User"}
+            <p className="eyebrow">{greeting}</p>
+            <h1 className="mt-1.5 truncate text-2xl font-extrabold tracking-tight md:text-3xl">
+              {greeting}, {displayName}
             </h1>
-            <div className="flex items-center gap-2 text-muted-foreground">
-              <Navigation className="h-4 w-4 text-primary" />
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               <button
                 onClick={() => setNeedsManualEntry(true)}
                 disabled={detecting}
-                className="text-sm font-medium hover:text-primary transition-colors flex items-center gap-1 group"
+                className="inline-flex max-w-full items-center gap-1.5 rounded-full border bg-card px-2.5 py-1 text-xs font-medium transition-colors hover:border-primary/30 hover:text-foreground"
               >
+                <Navigation className="h-3.5 w-3.5 shrink-0 text-primary" />
                 {detecting ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
                 ) : (
-                  <span className="max-w-[200px] truncate">
-                    {address || "Set location for better results"}
-                  </span>
+                  <span className="max-w-[240px] truncate">{address || "Set your location"}</span>
                 )}
-                <ChevronRight className="h-3 w-3 opacity-50 group-hover:translate-x-0.5 transition-transform" />
+                <ChevronRight className="h-3 w-3 shrink-0 opacity-50" />
+              </button>
+              <button
+                type="button"
+                onClick={handleDetectLocation}
+                disabled={detecting}
+                className="text-xs font-medium text-primary hover:underline disabled:opacity-50"
+              >
+                Detect
               </button>
             </div>
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="flex gap-2"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex flex-wrap gap-1.5"
           >
             {roles.map((r) => (
-              <Badge
-                key={r}
-                variant="secondary"
-                className="px-3 py-1 rounded-full bg-primary/5 border-primary/10 text-primary font-bold lowercase tracking-tight"
-              >
-                {r.replace("_", " ")}
+              <Badge key={r} variant="secondary" className="capitalize">
+                {r.replace(/_/g, " ")}
               </Badge>
             ))}
           </motion.div>
         </div>
 
-        {/* Search Bar Overlay */}
-        <div className="relative mb-12 group">
-          <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 to-primary/5 rounded-2xl blur opacity-25 group-focus-within:opacity-100 transition duration-500" />
-          <div className="relative flex items-center glass-panel rounded-2xl px-4 py-1 border-primary/10">
-            <SearchIcon className="h-5 w-5 text-muted-foreground" />
-            <Input
-              placeholder="Search for restaurants, dishes, or groceries..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="border-0 bg-transparent focus-visible:ring-0 text-lg h-14 placeholder:text-muted-foreground/50"
-            />
-            <Button size="icon" variant="ghost" className="rounded-xl hover:bg-primary/10">
-              <ArrowRight className="h-5 w-5" />
-            </Button>
-          </div>
+        <div className="relative mt-6">
+          <SearchIcon className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="Search restaurants, dishes, groceries and more..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="h-12 rounded-xl border-border bg-card pl-10 pr-14 text-base shadow-sm"
+          />
+          <Button
+            size="icon"
+            variant="ghost"
+            className="absolute right-1.5 top-1/2 h-9 w-9 -translate-y-1/2 rounded-lg text-muted-foreground"
+            aria-label="Search"
+          >
+            <ArrowRight className="h-4 w-4" />
+          </Button>
         </div>
 
         <AnimatePresence>
           {latestActiveOrder && (
             <motion.section
-              initial={{ opacity: 0, height: 0, marginBottom: 0 }}
-              animate={{ opacity: 1, height: "auto", marginBottom: 32 }}
-              exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+              initial={{ opacity: 0, height: 0, marginTop: 0 }}
+              animate={{ opacity: 1, height: "auto", marginTop: 20 }}
+              exit={{ opacity: 0, height: 0, marginTop: 0 }}
               className="overflow-hidden"
             >
               <Link
                 to="/app/track"
                 search={{ id: latestActiveOrder.id, kind: latestActiveOrder.kind }}
-                className="group block relative rounded-3xl border border-primary/20 bg-primary/5 backdrop-blur-2xl p-6 transition-all hover:bg-primary/10"
+                className="group block rounded-xl border border-primary/25 bg-primary/[0.04] p-4 transition-colors hover:bg-primary/[0.07]"
               >
-                <div className="absolute top-0 right-0 p-4 opacity-10">
-                  <MapPin className="h-24 w-24 -rotate-12" />
-                </div>
-                <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-                  <div className="flex items-center gap-5">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary shadow-lg shadow-primary/20 animate-pulse">
-                      <MapPin className="h-8 w-8 text-primary-foreground" />
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-3.5">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+                      <MapPin className="h-5 w-5" />
                     </div>
-                    <div>
-                      <h2 className="text-xl font-bold tracking-tight">
-                        Active {latestActiveOrder.kind}
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
+                          Active order
+                        </span>
+                        <span className="h-1 w-1 rounded-full bg-primary/40" />
+                        <span className="text-[10px] font-medium capitalize text-muted-foreground">
+                          {latestActiveOrder.kind}
+                        </span>
+                      </div>
+                      <h2 className="mt-0.5 truncate text-base font-bold tracking-tight">
+                        {latestActiveOrder.label}
                       </h2>
-                      <p className="text-primary/70 font-medium">
-                        {latestActiveOrder.label} is {latestActiveOrder.status}
+                      <p className="truncate text-xs text-muted-foreground">
+                        Status:{" "}
+                        <span className="font-medium capitalize">{latestActiveOrder.status}</span>
                       </p>
                     </div>
                   </div>
-                  <Button className="rounded-2xl h-12 px-8 font-bold shadow-xl shadow-primary/10 group-hover:scale-105 transition-transform">
-                    Track Now <ArrowRight className="ml-2 h-4 w-4" />
+                  <Button className="shrink-0">
+                    Track order
+                    <ArrowRight className="ml-1.5 h-4 w-4" />
                   </Button>
                 </div>
               </Link>
@@ -398,51 +395,45 @@ function AppHome() {
           )}
         </AnimatePresence>
 
-        {/* Services Grid */}
-        <section>
-          <div className="mb-6 flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-primary" />
-            <h2 className="text-xl font-bold tracking-tight">Super Services</h2>
+        <section className="mt-8">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <p className="eyebrow">Super services</p>
+              <h2 className="mt-1 text-xl font-bold tracking-tight md:text-2xl">
+                What do you need today?
+              </h2>
+            </div>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-            {bentoActions.map((s, idx) => (
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+            {services.map((service, index) => (
               <motion.div
-                key={s.to}
-                initial={{ opacity: 0, y: 20 }}
+                key={service.to}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: idx * 0.1 }}
-                className={s.className}
+                transition={{ delay: index * 0.05 }}
               >
                 <Link
-                  to={s.to}
-                  className={`group relative h-full min-h-[160px] overflow-hidden rounded-3xl border border-white/10 glass-panel p-6 flex flex-col justify-between transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl hover:shadow-primary/5`}
+                  to={service.to}
+                  className="group flex h-full min-h-[150px] flex-col justify-between rounded-xl border bg-card p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
                 >
-                  <div
-                    className={`absolute inset-0 bg-gradient-to-br ${s.color} opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
-                  />
-                  <img
-                    src={s.image}
-                    alt={s.title}
-                    className="absolute inset-0 h-full w-full object-cover opacity-10 group-hover:scale-110 transition-transform duration-700"
-                  />
-                  <div className="relative z-10 flex justify-between items-start">
-                    <div className="h-12 w-12 rounded-2xl bg-foreground/5 backdrop-blur-xl border border-white/10 flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
-                      <s.icon className="h-6 w-6" />
-                    </div>
-                    <Badge
-                      variant="outline"
-                      className="bg-white/5 border-white/10 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-opacity"
+                  <div className="flex items-start justify-between">
+                    <span
+                      className={`flex h-10 w-10 items-center justify-center rounded-lg ${service.tint}`}
                     >
-                      {s.meta}
-                    </Badge>
+                      <service.icon className="h-5 w-5" />
+                    </span>
+                    <ArrowRight className="h-4 w-4 text-muted-foreground/40 transition-all group-hover:translate-x-0.5 group-hover:text-primary" />
                   </div>
-                  <div className="relative z-10 mt-auto">
-                    <h3 className="text-xl font-black leading-tight tracking-tight mb-1">
-                      {s.title}
+                  <div className="mt-4">
+                    <h3 className="text-sm font-bold tracking-tight md:text-base">
+                      {service.title}
                     </h3>
-                    <p className="text-sm text-muted-foreground line-clamp-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-500">
-                      {s.desc}
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                      {service.desc}
                     </p>
+                    <span className="mt-2 inline-block text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/70">
+                      {service.meta}
+                    </span>
                   </div>
                 </Link>
               </motion.div>
@@ -450,16 +441,15 @@ function AppHome() {
           </div>
         </section>
 
-        {/* Featured Content */}
         <ItemCarousel
-          title="Top Rated Cuisines"
+          title="Top rated cuisines"
           subtitle="Discover the best meals around you, delivered fresh."
           to="/app/food"
           items={foodItems}
           loading={loadingFood}
         />
         <ItemCarousel
-          title="Essentials & More"
+          title="Essentials & more"
           subtitle="Daily groceries and household needs, instantly."
           to="/app/grocery"
           items={groceryItems}

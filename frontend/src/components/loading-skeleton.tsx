@@ -6,11 +6,11 @@ export function LoadingSkeleton({ className }: { className?: string }) {
 
 export function PageLoadingSkeleton() {
   return (
-    <div className="container mx-auto space-y-4 px-4 py-8">
+    <div className="page-shell mx-auto max-w-7xl space-y-4">
       <LoadingSkeleton className="h-8 w-48" />
-      <LoadingSkeleton className="h-32 w-full" />
-      <LoadingSkeleton className="h-32 w-full" />
-      <LoadingSkeleton className="h-32 w-full" />
+      <LoadingSkeleton className="h-32 w-full rounded-xl" />
+      <LoadingSkeleton className="h-32 w-full rounded-xl" />
+      <LoadingSkeleton className="h-32 w-full rounded-xl" />
     </div>
   );
 }

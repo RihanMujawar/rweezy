@@ -113,15 +113,17 @@ export function ChatPanel({ kind, serviceId, title = "Chat", disabled = false }:
   };
 
   return (
-    <section className="rounded-xl border bg-card p-4">
+    <section className="rounded-xl border bg-card p-4 shadow-sm">
       <div className="flex items-center gap-2">
-        <MessageCircle className="h-5 w-5 text-primary" aria-hidden="true" />
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <h2 className="text-base font-bold tracking-tight">{title}</h2>
       </div>
 
       <div
         ref={listRef}
-        className="mt-3 flex h-72 flex-col gap-2 overflow-y-auto rounded-lg border bg-background p-3"
+        className="mt-3 flex h-72 flex-col gap-2 overflow-y-auto rounded-lg border bg-muted/30 p-3"
       >
         {disabled ? (
           <p className="m-auto text-center text-sm text-muted-foreground">
@@ -140,8 +142,8 @@ export function ChatPanel({ kind, serviceId, title = "Chat", disabled = false }:
               <div
                 key={message.id}
                 className={cn(
-                  "max-w-[82%] rounded-lg px-3 py-2 text-sm",
-                  mine ? "ml-auto bg-primary text-primary-foreground" : "mr-auto bg-muted",
+                  "max-w-[82%] rounded-xl px-3 py-2 text-sm",
+                  mine ? "ml-auto bg-primary text-primary-foreground" : "mr-auto border bg-card",
                 )}
               >
                 <p className="whitespace-pre-wrap break-words">{message.body}</p>

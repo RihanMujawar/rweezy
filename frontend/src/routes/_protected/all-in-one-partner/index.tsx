@@ -28,6 +28,7 @@ import {
   Package as PackageIcon,
   MapPin,
   ClipboardList,
+  Truck,
 } from "lucide-react";
 import { OrdersMap, MapOrder } from "@/components/orders-map";
 
@@ -399,19 +400,13 @@ function AllInOneDashboard() {
       allowed={["all_in_one_partner", "admin"]}
       hasAny={roles.includes("all_in_one_partner") || roles.includes("admin")}
     >
-      <div className="container mx-auto px-4 py-8 animate-fade-in-up">
-        {/* Dashboard Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b pb-6">
+      <div className="page-shell mx-auto max-w-7xl">
+        <div className="flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-                <Truck className="h-6 w-6 text-primary" />
-              </div>
-              <h1 className="text-3xl font-extrabold tracking-tight">All-in-One Dashboard</h1>
-            </div>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Universal Agent Control. Instantly accept and process Food, Grocery, Rides and
-              Packages in your area.
+            <p className="eyebrow">Partner operations</p>
+            <h1 className="page-title mt-1">All-in-one dashboard</h1>
+            <p className="page-subtitle">
+              Accept and manage food, grocery, ride, and package jobs from a single workspace.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -423,7 +418,7 @@ function AllInOneDashboard() {
               <Power className="mr-2 h-4 w-4" /> {acceptingJobs ? "Online" : "Paused"}
             </Button>
             <Button
-              variant="outline"
+              variant={alertsEnabled ? "outline" : "secondary"}
               className="min-h-11"
               onClick={() => setAlertsEnabled((value) => !value)}
             >
@@ -432,36 +427,35 @@ function AllInOneDashboard() {
               ) : (
                 <BellOff className="mr-2 h-4 w-4" />
               )}
-              {alertsEnabled ? "Alerts On" : "Alerts Off"}
+              {alertsEnabled ? "Alerts on" : "Alerts off"}
             </Button>
           </div>
         </div>
 
-        {/* Global Filter Bar */}
-        <div className="mt-6 grid gap-3 rounded-xl border bg-card/60 p-4 md:grid-cols-3 backdrop-blur-xl">
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <Filter className="h-4 w-4 text-primary" /> Filter & Sort Jobs
+        <div className="mt-6 grid gap-3 rounded-xl border bg-card p-4 shadow-sm md:grid-cols-[auto_1fr_1fr] md:items-end">
+          <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground md:pb-3">
+            <Filter className="h-4 w-4" /> Filters
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground">Minimum Fare (₹)</Label>
+            <Label className="text-xs text-muted-foreground">Minimum fare / amount (₹)</Label>
             <Input
               type="number"
               value={minFare}
               onChange={(e) => setMinFare(Number(e.target.value))}
-              placeholder="Minimum Fare"
-              className="mt-1 min-h-11"
+              placeholder="0"
+              className="mt-1.5 min-h-11"
             />
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground">Sort By</Label>
+            <Label className="text-xs text-muted-foreground">Sort by</Label>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="mt-1 flex h-11 w-full rounded-md border bg-background px-3 text-sm focus:outline-none"
+              className="mt-1.5 flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
             >
-              <option value="newest">Newest First</option>
-              <option value="fare">Highest Fare</option>
-              <option value="distance">Nearest Pickup</option>
+              <option value="newest">Newest first</option>
+              <option value="fare">Highest fare</option>
+              <option value="distance">Nearest pickup</option>
             </select>
           </div>
         </div>
@@ -488,8 +482,8 @@ function AllInOneDashboard() {
 
           {/* TAB 1: AVAILABLE JOBS */}
           <TabsContent value="jobs" className="space-y-6">
-            <div className="mt-4 rounded-2xl border overflow-hidden">
-              <OrdersMap orders={mapOrders} onAccept={handleAccept} height={500} />
+            <div className="mt-4 overflow-hidden rounded-xl border bg-card shadow-sm">
+              <OrdersMap orders={mapOrders} onAccept={handleAccept} height={480} />
             </div>
 
             <Tabs defaultValue="food" className="mt-6">
@@ -503,22 +497,19 @@ function AllInOneDashboard() {
               {/* Food Jobs */}
               <TabsContent value="food" className="mt-4">
                 {availableFood.length === 0 ? (
-                  <p className="rounded-2xl border border-dashed bg-card/40 p-12 text-center text-muted-foreground">
+                  <p className="rounded-xl border border-dashed bg-card p-10 text-center text-sm text-muted-foreground shadow-sm">
                     No food delivery jobs available in your area.
                   </p>
                 ) : (
                   <div className="grid gap-4 md:grid-cols-2">
                     {availableFood.map((o) => (
-                      <div
-                        key={o.id}
-                        className="rounded-2xl border bg-card/60 p-5 shadow-sm backdrop-blur-xl"
-                      >
+                      <div key={o.id} className="rounded-xl border bg-card p-5 shadow-sm">
                         <div className="flex items-start justify-between">
                           <div>
                             <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
                               Food Delivery
                             </span>
-                            <h3 className="mt-1 font-bold text-lg">
+                            <h3 className="mt-1 text-lg font-semibold tracking-tight">
                               🍽️ {o.restaurants?.name || "Restaurant"}
                             </h3>
                           </div>
@@ -535,12 +526,19 @@ function AllInOneDashboard() {
                           </p>
                         )}
                         <div className="mt-4 flex items-center justify-between border-t pt-4">
-                          <span className="text-lg font-black">₹{Number(o.total).toFixed(0)}</span>
+                          <span className="text-lg font-bold tracking-tight tabular-nums">
+                            ₹{Number(o.total).toFixed(0)}
+                          </span>
                           <div className="flex gap-2">
-                            <Button size="sm" onClick={() => acceptFood(o.id)}>
+                            <Button size="sm" className="min-h-10" onClick={() => acceptFood(o.id)}>
                               Accept
                             </Button>
-                            <Button size="sm" variant="outline" onClick={() => decline("Food Job")}>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="min-h-10"
+                              onClick={() => decline("Food Job")}
+                            >
                               Decline
                             </Button>
                           </div>
@@ -554,22 +552,19 @@ function AllInOneDashboard() {
               {/* Grocery Jobs */}
               <TabsContent value="grocery" className="mt-4">
                 {availableGrocery.length === 0 ? (
-                  <p className="rounded-2xl border border-dashed bg-card/40 p-12 text-center text-muted-foreground">
+                  <p className="rounded-xl border border-dashed bg-card p-10 text-center text-sm text-muted-foreground shadow-sm">
                     No grocery delivery jobs available in your area.
                   </p>
                 ) : (
                   <div className="grid gap-4 md:grid-cols-2">
                     {availableGrocery.map((o) => (
-                      <div
-                        key={o.id}
-                        className="rounded-2xl border bg-card/60 p-5 shadow-sm backdrop-blur-xl"
-                      >
+                      <div key={o.id} className="rounded-xl border bg-card p-5 shadow-sm">
                         <div className="flex items-start justify-between">
                           <div>
                             <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
                               Grocery Delivery
                             </span>
-                            <h3 className="mt-1 font-bold text-lg">
+                            <h3 className="mt-1 text-lg font-semibold tracking-tight">
                               🛒 {o.grocery_stores?.name || "Store"}
                             </h3>
                           </div>
@@ -586,9 +581,15 @@ function AllInOneDashboard() {
                           </p>
                         )}
                         <div className="mt-4 flex items-center justify-between border-t pt-4">
-                          <span className="text-lg font-black">₹{Number(o.total).toFixed(0)}</span>
+                          <span className="text-lg font-bold tracking-tight tabular-nums">
+                            ₹{Number(o.total).toFixed(0)}
+                          </span>
                           <div className="flex gap-2">
-                            <Button size="sm" onClick={() => acceptGrocery(o.id)}>
+                            <Button
+                              size="sm"
+                              className="min-h-10"
+                              onClick={() => acceptGrocery(o.id)}
+                            >
                               Accept
                             </Button>
                             <Button
@@ -609,7 +610,7 @@ function AllInOneDashboard() {
               {/* Rides Jobs */}
               <TabsContent value="rides" className="mt-4">
                 {availableRides.length === 0 ? (
-                  <p className="rounded-2xl border border-dashed bg-card/40 p-12 text-center text-muted-foreground">
+                  <p className="rounded-xl border border-dashed bg-card p-10 text-center text-sm text-muted-foreground shadow-sm">
                     No ride requests available in your area.
                   </p>
                 ) : (
@@ -617,10 +618,7 @@ function AllInOneDashboard() {
                     {availableRides.map((o) => {
                       const Icon = VEHICLE_ICON[o.vehicle_type ?? "bike"] || Bike;
                       return (
-                        <div
-                          key={o.id}
-                          className="rounded-2xl border bg-card/60 p-5 shadow-sm backdrop-blur-xl"
-                        >
+                        <div key={o.id} className="rounded-xl border bg-card p-5 shadow-sm">
                           <div className="flex items-start justify-between">
                             <div>
                               <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
@@ -649,16 +647,17 @@ function AllInOneDashboard() {
                             📏 Distance: {distLabel({ lat: o.pickup_lat, lng: o.pickup_lng })}
                           </p>
                           <div className="mt-4 flex items-center justify-between border-t pt-4">
-                            <span className="text-lg font-black">
+                            <span className="text-lg font-bold tracking-tight tabular-nums">
                               ₹{Number(o.fare_estimate || 0).toFixed(0)}
                             </span>
                             <Button
                               size="sm"
+                              className="min-h-10"
                               onClick={() =>
                                 acceptRide(o.id, { lat: o.pickup_lat, lng: o.pickup_lng })
                               }
                             >
-                              Accept Ride
+                              Accept ride
                             </Button>
                           </div>
                         </div>
@@ -671,16 +670,13 @@ function AllInOneDashboard() {
               {/* Packages Jobs */}
               <TabsContent value="packages" className="mt-4">
                 {availablePkgs.length === 0 ? (
-                  <p className="rounded-2xl border border-dashed bg-card/40 p-12 text-center text-muted-foreground">
+                  <p className="rounded-xl border border-dashed bg-card p-10 text-center text-sm text-muted-foreground shadow-sm">
                     No package delivery requests in your area.
                   </p>
                 ) : (
                   <div className="grid gap-4 md:grid-cols-2">
                     {availablePkgs.map((o) => (
-                      <div
-                        key={o.id}
-                        className="rounded-2xl border bg-card/60 p-5 shadow-sm backdrop-blur-xl"
-                      >
+                      <div key={o.id} className="rounded-xl border bg-card p-5 shadow-sm">
                         <div className="flex items-start justify-between">
                           <div>
                             <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
@@ -709,7 +705,7 @@ function AllInOneDashboard() {
                           📏 Distance: {distLabel({ lat: o.pickup_lat, lng: o.pickup_lng })}
                         </p>
                         <div className="mt-4 flex items-center justify-between border-t pt-4">
-                          <span className="text-lg font-black">
+                          <span className="text-lg font-bold tracking-tight tabular-nums">
                             ₹{Number(o.fare_estimate || 0).toFixed(0)}
                           </span>
                           <Button
@@ -735,7 +731,7 @@ function AllInOneDashboard() {
             activeGrocery.length === 0 &&
             myRides.length === 0 &&
             myPkgs.length === 0 ? (
-              <p className="rounded-2xl border border-dashed bg-card/40 p-12 text-center text-muted-foreground">
+              <p className="rounded-xl border border-dashed bg-card p-10 text-center text-sm text-muted-foreground shadow-sm">
                 No active/assigned jobs right now. Go online and accept a job from the "Available"
                 tab!
               </p>
@@ -747,7 +743,7 @@ function AllInOneDashboard() {
                   return (
                     <div
                       key={o.id}
-                      className="rounded-2xl border border-primary/20 bg-primary/5 p-5 shadow-lg"
+                      className="rounded-xl border border-primary/20 bg-primary/5 p-5 shadow-sm"
                     >
                       <div className="flex items-start justify-between">
                         <div>
@@ -773,7 +769,7 @@ function AllInOneDashboard() {
                 {myRides.map((o) => (
                   <div
                     key={o.id}
-                    className="rounded-2xl border border-primary/20 bg-primary/5 p-5 shadow-lg"
+                    className="rounded-xl border border-primary/20 bg-primary/5 p-5 shadow-sm"
                   >
                     <div className="flex items-start justify-between">
                       <div>
@@ -805,7 +801,7 @@ function AllInOneDashboard() {
                 {myPkgs.map((o) => (
                   <div
                     key={o.id}
-                    className="rounded-2xl border border-primary/20 bg-primary/5 p-5 shadow-lg"
+                    className="rounded-xl border border-primary/20 bg-primary/5 p-5 shadow-sm"
                   >
                     <div className="flex items-start justify-between">
                       <div>
@@ -844,7 +840,7 @@ function AllInOneDashboard() {
                 {[...historyFood, ...historyGrocery].map((o) => {
                   const isFood = "restaurants" in o;
                   return (
-                    <div key={o.id} className="rounded-2xl border bg-card/60 p-4 backdrop-blur-xl">
+                    <div key={o.id} className="rounded-xl border bg-card p-4 shadow-sm">
                       <div className="flex items-center justify-between">
                         <h4 className="font-bold">
                           {isFood
@@ -868,7 +864,7 @@ function AllInOneDashboard() {
 
                 {/* Completed Rides */}
                 {historyRides.map((o) => (
-                  <div key={o.id} className="rounded-2xl border bg-card/60 p-4 backdrop-blur-xl">
+                  <div key={o.id} className="rounded-xl border bg-card p-4 shadow-sm">
                     <div className="flex items-center justify-between">
                       <h4 className="font-bold">🏍️ Ride Trip</h4>
                       <Badge className={statusColor(o.status)} variant="secondary">
@@ -894,7 +890,7 @@ function AllInOneDashboard() {
 
                 {/* Completed Packages */}
                 {historyPkgs.map((o) => (
-                  <div key={o.id} className="rounded-2xl border bg-card/60 p-4 backdrop-blur-xl">
+                  <div key={o.id} className="rounded-xl border bg-card p-4 shadow-sm">
                     <div className="flex items-center justify-between">
                       <h4 className="font-bold">📦 Package Delivery</h4>
                       <Badge className={statusColor(o.status)} variant="secondary">
@@ -922,7 +918,7 @@ function AllInOneDashboard() {
                   historyGrocery.length === 0 &&
                   historyRides.length === 0 &&
                   historyPkgs.length === 0 && (
-                    <p className="rounded-2xl border border-dashed bg-card/40 p-12 text-center text-muted-foreground">
+                    <p className="rounded-xl border border-dashed bg-card p-10 text-center text-sm text-muted-foreground shadow-sm">
                       No completed jobs found in your history.
                     </p>
                   )}

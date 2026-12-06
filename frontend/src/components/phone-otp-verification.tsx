@@ -120,10 +120,10 @@ export function PhoneOtpVerification({
   };
 
   return (
-    <div className="space-y-3 rounded-lg border border-dashed border-white/15 bg-muted/20 p-4">
+    <div className="space-y-3 rounded-lg border bg-muted/40 p-4">
       <div className="space-y-1">
-        <p className="text-sm font-medium">Phone verification</p>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm font-semibold">Phone verification</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">
           We&apos;ll send a one-time code by WhatsApp to confirm this number.
         </p>
       </div>
@@ -144,7 +144,8 @@ export function PhoneOtpVerification({
                 : "Send OTP"}
         </Button>
         {verified && (
-          <span className="inline-flex items-center text-xs font-medium text-emerald-600 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1.5 self-center text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             Phone verified
           </span>
         )}

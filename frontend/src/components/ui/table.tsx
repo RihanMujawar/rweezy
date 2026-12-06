@@ -1,11 +1,10 @@
 import * as React from "react";
-import { motion } from "framer-motion";
 
 import { cn } from "@/lib/utils";
 
 const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
   ({ className, ...props }, ref) => (
-    <div className="relative w-full overflow-x-auto glass-panel rounded-2xl">
+    <div className="data-table relative w-full overflow-x-auto">
       <table
         ref={ref}
         className={cn("w-full min-w-max caption-bottom text-sm", className)}
@@ -20,7 +19,7 @@ const TableHeader = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
-  <thead ref={ref} className={cn("border-b bg-foreground/[0.02]", className)} {...props} />
+  <thead ref={ref} className={cn("border-b bg-muted/60", className)} {...props} />
 ));
 TableHeader.displayName = "TableHeader";
 
@@ -49,13 +48,12 @@ TableFooter.displayName = "TableFooter";
 
 const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTableRowElement>>(
   ({ className, ...props }, ref) => (
-    <motion.tr
+    <tr
       ref={ref}
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      whileHover={{ backgroundColor: "rgba(var(--foreground), 0.03)" }}
-      className={cn("border-b transition-colors data-[state=selected]:bg-muted/50", className)}
+      className={cn(
+        "border-b transition-colors last:border-0 hover:bg-muted/40 data-[state=selected]:bg-muted/60",
+        className,
+      )}
       {...props}
     />
   ),

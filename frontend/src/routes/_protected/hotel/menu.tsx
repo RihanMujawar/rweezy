@@ -15,7 +15,15 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Plus, Pencil, Trash2, Tags } from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Plus, Pencil, Trash2, Tags, UtensilsCrossed } from "lucide-react";
 import { toast } from "sonner";
 import { RoleGate } from "@/components/coming-soon";
 import { api } from "@/lib/api";
@@ -172,9 +180,15 @@ function HotelMenu() {
       allowed={["hotel_manager", "admin"]}
       hasAny={roles.includes("hotel_manager") || roles.includes("admin")}
     >
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">Menu</h1>
+      <div className="page-shell mx-auto max-w-7xl">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="eyebrow">Hotel operations</p>
+            <h1 className="page-title mt-1">Menu</h1>
+            <p className="page-subtitle">
+              Manage dishes, pricing, availability, and daily specials.
+            </p>
+          </div>
           <Dialog
             open={open}
             onOpenChange={(o) => {
@@ -183,32 +197,39 @@ function HotelMenu() {
             }}
           >
             <DialogTrigger asChild>
-              <Button onClick={() => setEditing({ is_available: true, is_veg: true })}>
+              <Button
+                className="min-h-10"
+                onClick={() => setEditing({ is_available: true, is_veg: true })}
+                disabled={!restaurantId}
+              >
                 <Plus className="mr-2 h-4 w-4" /> Add item
               </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
               <DialogHeader>
-                <DialogTitle>{editing?.id ? "Edit item" : "New item"}</DialogTitle>
+                <DialogTitle>{editing?.id ? "Edit menu item" : "New menu item"}</DialogTitle>
               </DialogHeader>
-              <div className="space-y-3">
-                <div>
+              <div className="space-y-4">
+                <div className="space-y-2">
                   <Label>Name</Label>
                   <Input
                     value={editing?.name ?? ""}
                     onChange={(e) => setEditing({ ...editing, name: e.target.value })}
+                    placeholder="Dish name"
                   />
                 </div>
-                <div>
+                <div className="space-y-2">
                   <Label>Description</Label>
                   <Textarea
                     value={editing?.description ?? ""}
                     onChange={(e) => setEditing({ ...editing, description: e.target.value })}
+                    placeholder="Short description"
+                    rows={3}
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label>Price</Label>
+                  <div className="space-y-2">
+                    <Label>Price (₹)</Label>
                     <Input
                       type="number"
                       step="0.01"
@@ -218,23 +239,25 @@ function HotelMenu() {
                       }
                     />
                   </div>
-                  <div>
+                  <div className="space-y-2">
                     <Label>Category</Label>
                     <Input
                       value={editing?.category ?? ""}
                       onChange={(e) => setEditing({ ...editing, category: e.target.value })}
+                      placeholder="e.g. Starters"
                     />
                   </div>
                 </div>
-                <div>
+                <div className="space-y-2">
                   <Label>Image URL</Label>
                   <Input
                     value={editing?.image_url ?? ""}
                     onChange={(e) => setEditing({ ...editing, image_url: e.target.value })}
+                    placeholder="https://..."
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <div>
+                  <div className="space-y-2">
                     <Label>Prep minutes</Label>
                     <Input
                       type="number"
@@ -244,7 +267,7 @@ function HotelMenu() {
                       }
                     />
                   </div>
-                  <div>
+                  <div className="space-y-2">
                     <Label>Modifiers</Label>
                     <Input
                       value={
@@ -261,29 +284,31 @@ function HotelMenu() {
                     />
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Switch
-                    checked={editing?.is_available ?? true}
-                    onCheckedChange={(v) => setEditing({ ...editing, is_available: v })}
-                  />
-                  <Label>Available</Label>
+                <div className="space-y-3 rounded-lg border bg-muted/20 p-3">
+                  <label className="flex items-center gap-2">
+                    <Switch
+                      checked={editing?.is_available ?? true}
+                      onCheckedChange={(v) => setEditing({ ...editing, is_available: v })}
+                    />
+                    <span className="text-sm font-medium">Available</span>
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <Switch
+                      checked={editing?.is_veg ?? true}
+                      onCheckedChange={(v) => setEditing({ ...editing, is_veg: v })}
+                    />
+                    <span className="text-sm font-medium">Vegetarian</span>
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <Switch
+                      checked={editing?.is_special ?? false}
+                      onCheckedChange={(v) => setEditing({ ...editing, is_special: v })}
+                    />
+                    <span className="text-sm font-medium">Daily special</span>
+                  </label>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Switch
-                    checked={editing?.is_veg ?? true}
-                    onCheckedChange={(v) => setEditing({ ...editing, is_veg: v })}
-                  />
-                  <Label>Vegetarian</Label>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Switch
-                    checked={editing?.is_special ?? false}
-                    onCheckedChange={(v) => setEditing({ ...editing, is_special: v })}
-                  />
-                  <Label>Daily special</Label>
-                </div>
-                <Button onClick={save} className="w-full">
-                  Save
+                <Button onClick={save} className="min-h-10 w-full">
+                  Save item
                 </Button>
               </div>
             </DialogContent>
@@ -291,129 +316,208 @@ function HotelMenu() {
         </div>
 
         {loading ? (
-          <p className="mt-4 text-muted-foreground">Loading...</p>
+          <div className="mt-6 space-y-3">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="h-16 animate-pulse rounded-xl border bg-muted/40" />
+            ))}
+          </div>
         ) : !restaurantId ? (
-          <p className="mt-4 text-muted-foreground">No restaurant assigned. Ask an admin.</p>
+          <div className="mt-8 rounded-xl border border-dashed bg-card p-10 text-center">
+            <p className="font-medium">No restaurant assigned</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Create a restaurant in the dashboard first.
+            </p>
+          </div>
         ) : items.length === 0 ? (
-          <p className="mt-8 rounded-2xl border bg-card p-12 text-center text-muted-foreground">
-            No items yet.
-          </p>
+          <div className="mt-8 rounded-xl border border-dashed bg-card p-12 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10">
+              <UtensilsCrossed className="h-7 w-7 text-primary" />
+            </div>
+            <p className="mt-4 font-semibold">No menu items yet</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Add your first dish to start taking orders.
+            </p>
+          </div>
         ) : (
           <>
-            <div className="mt-6 grid gap-3 rounded-lg border bg-card p-4 lg:grid-cols-[1fr_auto]">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge
-                  variant={categoryFilter === "all" ? "default" : "secondary"}
-                  className="cursor-pointer"
-                  onClick={() => setCategoryFilter("all")}
-                >
-                  All
-                </Badge>
-                {categories.map((category) => (
+            <div className="mt-6 surface-card p-4">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="mr-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    Category
+                  </span>
                   <Badge
-                    key={category}
-                    variant={categoryFilter === category ? "default" : "secondary"}
+                    variant={categoryFilter === "all" ? "default" : "secondary"}
                     className="cursor-pointer"
-                    onClick={() => setCategoryFilter(category)}
+                    onClick={() => setCategoryFilter("all")}
                   >
-                    {category}
+                    All
                   </Badge>
-                ))}
-                <span className="flex items-center gap-1 text-sm text-muted-foreground">
-                  <Tags className="h-4 w-4" /> Use category names to group and reorder sections.
-                </span>
+                  {categories.map((category) => (
+                    <Badge
+                      key={category}
+                      variant={categoryFilter === category ? "default" : "secondary"}
+                      className="cursor-pointer"
+                      onClick={() => setCategoryFilter(category)}
+                    >
+                      {category}
+                    </Badge>
+                  ))}
+                  <span className="ml-1 hidden items-center gap-1 text-xs text-muted-foreground sm:flex">
+                    <Tags className="h-3.5 w-3.5" /> Category names group menu sections.
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Input
+                    type="number"
+                    value={pricePercent}
+                    onChange={(event) => setPricePercent(Number(event.target.value))}
+                    className="h-9 w-20"
+                    aria-label="Bulk price percentage"
+                  />
+                  <Button variant="outline" size="sm" className="h-9" onClick={bulkAdjustPrices}>
+                    Adjust prices %
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-9"
+                    onClick={() => markSpecial(true)}
+                  >
+                    Mark special
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-9"
+                    onClick={() => markSpecial(false)}
+                  >
+                    Remove special
+                  </Button>
+                </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Input
-                  type="number"
-                  value={pricePercent}
-                  onChange={(event) => setPricePercent(Number(event.target.value))}
-                  className="h-10 w-24"
-                  aria-label="Bulk price percentage"
-                />
-                <Button variant="outline" onClick={bulkAdjustPrices}>
-                  Adjust prices %
-                </Button>
-                <Button variant="outline" onClick={() => markSpecial(true)}>
-                  Special
-                </Button>
-                <Button variant="outline" onClick={() => markSpecial(false)}>
-                  Unspecial
-                </Button>
+              <div className="mt-3 flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
+                <span>
+                  {visibleItems.length} item{visibleItems.length === 1 ? "" : "s"} shown
+                </span>
+                <span>{selected.size} selected</span>
               </div>
             </div>
 
-            <div className="mt-6 grid gap-3">
-              {visibleItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center gap-4 rounded-xl border bg-card p-4"
-                >
-                  <Checkbox
-                    checked={selected.has(item.id)}
-                    onCheckedChange={() => toggleSelected(item.id)}
-                    aria-label={`Select ${item.name}`}
-                  />
-                  <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg bg-muted">
-                    {item.image_url && (
-                      <img
-                        src={item.image_url}
-                        alt={item.name}
-                        className="h-full w-full object-cover"
-                      />
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`inline-flex h-4 w-4 items-center justify-center border ${item.is_veg ? "border-green-600" : "border-red-600"}`}
-                      >
-                        <span
-                          className={`h-2 w-2 rounded-full ${item.is_veg ? "bg-green-600" : "bg-red-600"}`}
+            <div className="mt-4 overflow-hidden rounded-xl border bg-card shadow-sm">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-muted/40 hover:bg-muted/40">
+                    <TableHead className="w-10"></TableHead>
+                    <TableHead>Item</TableHead>
+                    <TableHead className="hidden md:table-cell">Category</TableHead>
+                    <TableHead>Price</TableHead>
+                    <TableHead className="hidden sm:table-cell">Status</TableHead>
+                    <TableHead className="hidden lg:table-cell">Prep</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {visibleItems.map((item) => (
+                    <TableRow key={item.id} className="group">
+                      <TableCell>
+                        <Checkbox
+                          checked={selected.has(item.id)}
+                          onCheckedChange={() => toggleSelected(item.id)}
+                          aria-label={`Select ${item.name}`}
                         />
-                      </span>
-                      <h3 className="font-semibold">{item.name}</h3>
-                    </div>
-                    <p className="text-sm text-muted-foreground">
-                      ₹{Number(item.price).toFixed(2)} {item.category && `· ${item.category}`} ·{" "}
-                      {item.prep_time_minutes ?? 15} min
-                    </p>
-                    {item.is_special && (
-                      <Badge variant="outline" className="mt-1">
-                        Daily special
-                      </Badge>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Switch
-                      checked={item.is_available}
-                      onCheckedChange={() => toggle(item)}
-                      aria-label={`86 ${item.name}`}
-                    />
-                    <Button
-                      size="icon"
-                      variant="outline"
-                      className="h-11 w-11"
-                      aria-label={`Edit ${item.name}`}
-                      onClick={() => {
-                        setEditing(item);
-                        setOpen(true);
-                      }}
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="outline"
-                      className="h-11 w-11"
-                      aria-label={`Delete ${item.name}`}
-                      onClick={() => del(item.id)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              ))}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border bg-muted">
+                            {item.image_url ? (
+                              <img
+                                src={item.image_url}
+                                alt={item.name}
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center text-muted-foreground/40">
+                                <UtensilsCrossed className="h-4 w-4" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className="truncate font-medium">{item.name}</span>
+                              {item.is_special && (
+                                <Badge variant="secondary" className="text-[10px]">
+                                  Special
+                                </Badge>
+                              )}
+                              <span
+                                className={`inline-block h-2 w-2 shrink-0 rounded-full ${item.is_veg ? "bg-emerald-500" : "bg-rose-500"}`}
+                                title={item.is_veg ? "Vegetarian" : "Non-vegetarian"}
+                              />
+                            </div>
+                            {item.description && (
+                              <p className="mt-0.5 max-w-xs truncate text-xs text-muted-foreground">
+                                {item.description}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell className="hidden text-muted-foreground md:table-cell">
+                        {item.category || <span className="text-muted-foreground/50">—</span>}
+                      </TableCell>
+                      <TableCell className="font-semibold tabular-nums">
+                        ₹{Number(item.price).toFixed(2)}
+                      </TableCell>
+                      <TableCell className="hidden sm:table-cell">
+                        <button
+                          type="button"
+                          onClick={() => toggle(item)}
+                          className="inline-flex items-center gap-2 rounded-md text-left"
+                          title="Toggle availability"
+                        >
+                          <span
+                            className={`h-2 w-2 rounded-full ${item.is_available ? "bg-emerald-500" : "bg-muted-foreground/40"}`}
+                          />
+                          <span
+                            className={`text-sm ${item.is_available ? "text-foreground" : "text-muted-foreground"}`}
+                          >
+                            {item.is_available ? "Available" : "Unavailable"}
+                          </span>
+                        </button>
+                      </TableCell>
+                      <TableCell className="hidden text-muted-foreground lg:table-cell">
+                        {item.prep_time_minutes ?? 15} min
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center justify-end gap-1">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-8 w-8"
+                            onClick={() => {
+                              setEditing(item);
+                              setOpen(true);
+                            }}
+                            aria-label={`Edit ${item.name}`}
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                            onClick={() => del(item.id)}
+                            aria-label={`Delete ${item.name}`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </div>
           </>
         )}

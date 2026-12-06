@@ -2,10 +2,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "@/lib/location-context";
 import { api } from "@/lib/api";
-import { Search, Store } from "lucide-react";
+import { ArrowRight, MapPin, Search, Store, UtensilsCrossed } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
 import { ManualLocationDialog } from "@/components/manual-location-dialog";
 
 export const Route = createFileRoute("/_protected/app/food/")({
@@ -81,23 +82,36 @@ function FoodList() {
   }, [openOnly, query, restaurants]);
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="page-shell mx-auto max-w-7xl">
       <ManualLocationDialog open={needsManualEntry} onOpenChange={setNeedsManualEntry} />
-      <h1 className="text-3xl font-bold">Restaurants</h1>
-      <p className="text-muted-foreground">
-        {location?.town_name && location?.pincode
-          ? `Showing restaurants in ${location.town_name} ${location.pincode}.`
-          : "Pick a place to order from."}
-      </p>
 
-      <div className="mt-6 grid gap-3 rounded-lg border bg-card p-3 sm:grid-cols-[1fr_auto]">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="eyebrow">Food delivery</p>
+          <h1 className="page-title mt-1">Restaurants near you</h1>
+          <p className="page-subtitle flex items-center gap-1.5">
+            <MapPin className="h-3.5 w-3.5 text-primary" />
+            {location?.town_name && location?.pincode
+              ? `Showing restaurants in ${location.town_name} ${location.pincode}.`
+              : "Pick a place to order from."}
+          </p>
+        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/app/grocery">
+            Shop groceries
+            <ArrowRight className="ml-1 h-3.5 w-3.5" />
+          </Link>
+        </Button>
+      </div>
+
+      <div className="mt-6 grid gap-3 rounded-xl border bg-card p-3 shadow-sm sm:grid-cols-[1fr_auto]">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search restaurants, cuisines, or areas"
-            className="min-h-11 pl-9"
+            className="min-h-11 border-0 bg-transparent pl-10 shadow-none focus-visible:ring-0"
           />
         </div>
         <Button
@@ -106,15 +120,15 @@ function FoodList() {
           className="min-h-11"
           onClick={() => setOpenOnly((value) => !value)}
         >
-          Open now
+          {openOnly ? "Open now" : "All restaurants"}
         </Button>
       </div>
 
       {loading ? (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, index) => (
-            <div key={index} className="overflow-hidden rounded-lg border bg-card">
-              <Skeleton className="aspect-video w-full" />
+            <div key={index} className="overflow-hidden rounded-xl border bg-card">
+              <Skeleton className="aspect-[16/10] w-full rounded-none" />
               <div className="space-y-2 p-4">
                 <Skeleton className="h-5 w-2/3" />
                 <Skeleton className="h-4 w-full" />
@@ -124,11 +138,11 @@ function FoodList() {
           ))}
         </div>
       ) : restaurants.length === 0 ? (
-        <div className="mt-12 rounded-lg border bg-card p-8 text-center text-muted-foreground">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-            <Store className="h-8 w-8 text-primary" />
+        <div className="mt-8 rounded-xl border border-dashed bg-card p-10 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10">
+            <Store className="h-7 w-7 text-primary" />
           </div>
-          <p className="mt-3">
+          <p className="mt-4 text-sm text-muted-foreground">
             {location?.town_name && location?.pincode
               ? "No restaurants are available in your town and pincode yet."
               : "No restaurants yet. An admin needs to add some."}
@@ -138,8 +152,8 @@ function FoodList() {
           </Button>
         </div>
       ) : filteredRestaurants.length === 0 ? (
-        <div className="mt-10 rounded-lg border bg-card p-8 text-center">
-          <p className="font-medium">No matches found</p>
+        <div className="mt-8 rounded-xl border border-dashed bg-card p-10 text-center">
+          <p className="font-semibold">No matches found</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Try another restaurant, cuisine, or area.
           </p>
@@ -154,25 +168,50 @@ function FoodList() {
               key={r.id}
               to="/app/food/$restaurantId"
               params={{ restaurantId: r.id }}
-              className="overflow-hidden rounded-lg border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="surface-card surface-interactive group overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <div className="aspect-video bg-muted">
-                {r.image_url && (
-                  <img src={r.image_url} alt={r.name} className="h-full w-full object-cover" />
+              <div className="relative aspect-[16/10] overflow-hidden bg-muted">
+                {r.image_url ? (
+                  <img
+                    src={r.image_url}
+                    alt={r.name}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-muted-foreground/40">
+                    <UtensilsCrossed className="h-10 w-10" />
+                  </div>
                 )}
+                <Badge
+                  variant={r.is_open ? "default" : "secondary"}
+                  className="absolute right-3 top-3 border-0 bg-card/90 text-foreground shadow-sm backdrop-blur-sm"
+                >
+                  <span
+                    className={`mr-1 h-1.5 w-1.5 rounded-full ${r.is_open ? "bg-emerald-500" : "bg-muted-foreground"}`}
+                  />
+                  {r.is_open ? "Open" : "Closed"}
+                </Badge>
               </div>
               <div className="p-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-semibold">{r.name}</h3>
-                  <span
-                    className={`text-xs ${r.is_open ? "text-green-600" : "text-muted-foreground"}`}
-                  >
-                    {r.is_open ? "Open" : "Closed"}
-                  </span>
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="truncate font-bold tracking-tight transition-colors group-hover:text-primary">
+                    {r.name}
+                  </h3>
+                  <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/40 transition-all group-hover:translate-x-0.5 group-hover:text-primary" />
                 </div>
-                {r.address && <p className="mt-1 text-xs text-muted-foreground">{r.address}</p>}
+                {r.description && (
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                    {r.description}
+                  </p>
+                )}
+                {r.address && (
+                  <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
+                    <MapPin className="h-3 w-3 shrink-0" />
+                    <span className="truncate">{r.address}</span>
+                  </p>
+                )}
                 {(r.town_name || r.pincode) && (
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p className="mt-0.5 truncate text-xs text-muted-foreground">
                     {[r.town_name, r.pincode].filter(Boolean).join(" ")}
                   </p>
                 )}

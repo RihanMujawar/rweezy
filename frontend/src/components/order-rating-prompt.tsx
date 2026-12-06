@@ -36,14 +36,18 @@ export function OrderRatingPrompt({
   };
 
   return (
-    <div className="mt-4 rounded-2xl border bg-card p-4">
-      <h3 className="font-semibold">Rate this order</h3>
-      <div className="mt-2 flex gap-1">
+    <div className="mt-4 rounded-xl border bg-card p-4 shadow-sm">
+      <h3 className="font-semibold tracking-tight">Rate this order</h3>
+      <div className="mt-2 flex gap-1.5">
         {[1, 2, 3, 4, 5].map((value) => (
           <button
             key={value}
             type="button"
-            className={`h-10 w-10 rounded-full text-lg ${rating >= value ? "bg-primary text-primary-foreground" : "bg-muted"}`}
+            className={`flex h-9 w-9 items-center justify-center rounded-lg text-base transition-colors ${
+              rating >= value
+                ? "bg-amber-400 text-white"
+                : "bg-muted text-muted-foreground hover:bg-muted/70"
+            }`}
             onClick={() => setRating(value)}
           >
             ★

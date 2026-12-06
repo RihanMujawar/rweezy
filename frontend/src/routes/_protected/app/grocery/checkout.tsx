@@ -14,6 +14,7 @@ import { PriceBreakdown } from "@/components/price-breakdown";
 import { PaymentMethodPicker, type PaymentMethod } from "@/components/payment-method-picker";
 import { SavedAddressPicker } from "@/components/saved-address-picker";
 import { checkoutSchema, fieldErrors } from "@/lib/validation";
+import { ArrowLeft, MapPin, ReceiptText, ShoppingBasket } from "lucide-react";
 
 export const Route = createFileRoute("/_protected/app/grocery/checkout")({
   component: GroceryCheckout,
@@ -33,6 +34,10 @@ function GroceryCheckout() {
   const [placing, setPlacing] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
 
+  const itemsTotal = cart.total();
+  const deliveryFee = Math.max(20, Math.round(itemsTotal * 0.08));
+  const orderTotal = itemsTotal + deliveryFee;
+
   useEffect(() => {
     api.profile
       .getAddresses()
@@ -46,11 +51,19 @@ function GroceryCheckout() {
 
   if (cart.items.length === 0) {
     return (
-      <div className="container mx-auto max-w-xl px-4 py-12 text-center">
-        <h1 className="text-2xl font-bold">Your cart is empty</h1>
-        <Button asChild className="mt-4">
-          <Link to="/app/grocery">Browse stores</Link>
-        </Button>
+      <div className="page-shell mx-auto max-w-3xl">
+        <div className="rounded-xl border border-dashed bg-card p-10 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10">
+            <ShoppingBasket className="h-7 w-7 text-primary" />
+          </div>
+          <h1 className="mt-4 text-2xl font-bold tracking-tight">Your cart is empty</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Add items from a store to place your grocery order.
+          </p>
+          <Button asChild className="mt-5 min-h-11">
+            <Link to="/app/grocery">Browse stores</Link>
+          </Button>
+        </div>
       </div>
     );
   }
@@ -67,7 +80,6 @@ function GroceryCheckout() {
     setErrors({});
     setPlacing(true);
     const total = cart.total();
-    const deliveryFee = Math.max(20, Math.round(total * 0.08));
     const lines = cart.items.map((i) => ({
       label: `${i.quantity} × ${i.name}`,
       amount: i.price * i.quantity,
@@ -112,99 +124,152 @@ function GroceryCheckout() {
   };
 
   return (
-    <div className="container mx-auto max-w-2xl px-4 py-8">
-      <h1 className="text-2xl font-bold">Grocery checkout</h1>
+    <div className="page-shell mx-auto max-w-6xl">
+      <Link
+        to="/app/grocery"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to groceries
+      </Link>
 
-      <div className="mt-6 space-y-4 rounded-2xl border bg-card p-6">
-        <h2 className="font-semibold">Order summary</h2>
-        {cart.items.map((i) => (
-          <div key={i.id} className="flex justify-between text-sm">
-            <span>
-              {i.quantity} × {i.name}
-            </span>
-            <span>₹{(i.price * i.quantity).toFixed(0)}</span>
-          </div>
-        ))}
-        <div className="flex justify-between border-t pt-3 font-semibold">
-          <span>Total</span>
-          <span>₹{cart.total().toFixed(0)}</span>
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="eyebrow">Checkout</p>
+          <h1 className="page-title mt-1">Confirm your grocery order</h1>
+          <p className="page-subtitle">Review items, set delivery details, and place the order.</p>
         </div>
-        <p className="text-xs text-muted-foreground">
-          Items are rechecked for availability and quantity limits before the order is created.
-        </p>
+        <div className="inline-flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm text-muted-foreground shadow-sm">
+          <ReceiptText className="h-4 w-4 text-primary" />
+          {cart.items.reduce((s, i) => s + i.quantity, 0)} item
+          {cart.items.reduce((s, i) => s + i.quantity, 0) === 1 ? "" : "s"}
+        </div>
       </div>
 
-      <div className="mt-6 space-y-4 rounded-2xl border bg-card p-6">
-        {addresses.length > 0 && (
-          <div className="space-y-2">
-            <Label>Saved address</Label>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {addresses.map((item) => (
-                <Button
-                  key={item.id}
-                  variant={address === item.address ? "default" : "outline"}
-                  className="h-auto flex-col items-start p-3 text-left"
-                  onClick={() => {
-                    setAddress(item.address);
-                    if (item.lat != null && item.lng != null) {
-                      setDeliveryLocation({ lat: item.lat, lng: item.lng });
-                    }
-                  }}
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
+        <div className="space-y-6">
+          <section className="rounded-xl border bg-card p-5 shadow-sm sm:p-6">
+            <div className="flex items-center gap-2">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <MapPin className="h-4 w-4" />
+              </div>
+              <div>
+                <h2 className="font-semibold tracking-tight">Delivery details</h2>
+                <p className="text-sm text-muted-foreground">Where should we deliver this order?</p>
+              </div>
+            </div>
+
+            <div className="mt-5 space-y-4">
+              <SavedAddressPicker
+                addresses={addresses}
+                selectedAddress={address}
+                onSelect={({ address: nextAddress, location }) => {
+                  setAddress(nextAddress);
+                  if (location) setDeliveryLocation(location);
+                }}
+              />
+
+              <div className="space-y-2">
+                <Label htmlFor="grocery-delivery-address">Delivery address</Label>
+                <Input
+                  id="grocery-delivery-address"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder="Street, building, apt..."
+                  className="min-h-11"
+                />
+                {errors.address && <p className="text-xs text-destructive">{errors.address}</p>}
+              </div>
+
+              <div className="space-y-2">
+                <Label>Pin delivery location</Label>
+                <div className="overflow-hidden rounded-xl border">
+                  <DeliveryPinMap
+                    value={deliveryLocation}
+                    onChange={setDeliveryLocation}
+                    onAddressChange={setAddress}
+                  />
+                </div>
+                {errors.deliveryLocation && (
+                  <p className="text-xs text-destructive">{errors.deliveryLocation}</p>
+                )}
+                <p className="text-xs text-muted-foreground">
+                  Dropping a pin helps the delivery partner find you faster.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="grocery-notes">Notes (optional)</Label>
+                <Textarea
+                  id="grocery-notes"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Door code, instructions..."
+                  className="min-h-[96px] resize-y"
+                />
+              </div>
+            </div>
+          </section>
+
+          <section className="rounded-xl border bg-card p-5 shadow-sm sm:p-6">
+            <h2 className="font-semibold tracking-tight">Payment</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Choose how you want to pay.</p>
+            <div className="mt-4">
+              <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} />
+            </div>
+          </section>
+        </div>
+
+        <div className="space-y-4 lg:sticky lg:top-20">
+          <section className="rounded-xl border bg-card p-5 shadow-sm sm:p-6">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="font-semibold tracking-tight">Order summary</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Review your items before placing.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 divide-y rounded-lg border">
+              {cart.items.map((i) => (
+                <div
+                  key={i.id}
+                  className="flex items-start justify-between gap-4 px-3.5 py-3 text-sm"
                 >
-                  <span className="font-semibold">{item.label}</span>
-                  <span className="mt-1 line-clamp-1 text-[10px] opacity-70">{item.address}</span>
-                </Button>
+                  <div className="min-w-0">
+                    <p className="font-medium">{i.name}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">Qty {i.quantity}</p>
+                  </div>
+                  <span className="shrink-0 font-medium">₹{(i.price * i.quantity).toFixed(0)}</span>
+                </div>
               ))}
             </div>
-          </div>
-        )}
-        <div className="space-y-2">
-          <Label>Delivery address</Label>
-          <Input
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            placeholder="Street, building, apt..."
+
+            <p className="mt-3 text-xs text-muted-foreground">
+              Items are rechecked for availability and quantity limits before the order is created.
+            </p>
+          </section>
+
+          <PriceBreakdown
+            lines={[
+              ...cart.items.map((i) => ({
+                label: `${i.quantity} × ${i.name}`,
+                amount: i.price * i.quantity,
+              })),
+              { label: "Delivery fee", amount: deliveryFee },
+            ]}
+            total={orderTotal}
+            paymentMethod={paymentMethod}
           />
-          {errors.address && <p className="text-xs text-destructive">{errors.address}</p>}
+
+          <Button onClick={placeOrder} disabled={placing} className="min-h-12 w-full shadow-sm">
+            {placing ? "Placing order..." : `Place order — ₹${orderTotal.toFixed(0)}`}
+          </Button>
+          <p className="px-1 text-center text-xs text-muted-foreground">
+            By placing this order, you confirm your delivery details are correct.
+          </p>
         </div>
-        <div className="space-y-2">
-          <Label>Pin delivery location</Label>
-          <DeliveryPinMap
-            value={deliveryLocation}
-            onChange={setDeliveryLocation}
-            onAddressChange={setAddress}
-          />
-          {errors.deliveryLocation && (
-            <p className="text-xs text-destructive">{errors.deliveryLocation}</p>
-          )}
-        </div>
-        <div className="space-y-2">
-          <Label>Notes (optional)</Label>
-          <Textarea
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Door code, instructions..."
-          />
-        </div>
-        <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} />
-        <PriceBreakdown
-          lines={[
-            ...cart.items.map((i) => ({
-              label: `${i.quantity} × ${i.name}`,
-              amount: i.price * i.quantity,
-            })),
-            { label: "Delivery fee", amount: Math.max(20, Math.round(cart.total() * 0.08)) },
-          ]}
-          total={cart.total() + Math.max(20, Math.round(cart.total() * 0.08))}
-          paymentMethod={paymentMethod}
-        />
-        <Button
-          onClick={placeOrder}
-          disabled={placing}
-          className="sticky bottom-4 w-full shadow-lg"
-        >
-          {placing ? "Placing order..." : `Place order — ₹${cart.total().toFixed(0)}`}
-        </Button>
       </div>
     </div>
   );

@@ -72,24 +72,24 @@ function statusBadgeClass(status: string) {
   switch (status) {
     case "pending":
     case "requested":
-      return "border-gray-200 bg-gray-100 text-gray-700";
+      return "border-border bg-muted text-muted-foreground";
     case "accepted":
     case "assigned":
-      return "border-blue-200 bg-blue-100 text-blue-700";
+      return "border-blue-500/20 bg-blue-500/10 text-blue-700 dark:text-blue-300";
     case "preparing":
     case "picked_up":
     case "in_progress":
-      return "border-orange-200 bg-orange-100 text-orange-700";
+      return "border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-300";
     case "ready":
     case "on_the_way":
-      return "border-green-200 bg-green-100 text-green-700";
+      return "border-teal-500/20 bg-teal-500/10 text-teal-700 dark:text-teal-300";
     case "delivered":
     case "completed":
-      return "border-emerald-200 bg-emerald-100 text-emerald-700";
+      return "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300";
     case "cancelled":
-      return "border-red-200 bg-red-100 text-red-700";
+      return "border-destructive/20 bg-destructive/10 text-destructive dark:text-red-300";
     default:
-      return "border-slate-200 bg-slate-100 text-slate-700";
+      return "border-border bg-muted text-muted-foreground";
   }
 }
 
@@ -146,15 +146,15 @@ function MyOrders() {
     cta: string;
     to: "/app/food" | "/app/grocery" | "/app/ride" | "/app/package";
   }) => (
-    <div className="mt-6 flex flex-col items-center justify-center rounded-2xl border border-dashed bg-card/50 p-12 text-center backdrop-blur-sm">
-      <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/10 ring-8 ring-primary/5">
-        <ShoppingBag className="h-10 w-10 text-primary" />
+    <div className="mt-6 flex flex-col items-center justify-center rounded-xl border border-dashed bg-card px-6 py-14 text-center">
+      <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10">
+        <ShoppingBag className="h-7 w-7 text-primary" />
       </div>
-      <h3 className="mt-6 text-xl font-semibold tracking-tight">{msg}</h3>
-      <p className="mt-2 max-w-xs text-sm text-muted-foreground">
+      <h3 className="mt-5 text-lg font-semibold tracking-tight">{msg}</h3>
+      <p className="mt-1.5 max-w-xs text-sm text-muted-foreground">
         You haven't placed any orders in this category yet. Start exploring our services!
       </p>
-      <Button asChild size="lg" className="mt-8 rounded-full px-8 shadow-lg shadow-primary/20">
+      <Button asChild size="lg" className="mt-6">
         <Link to={to}>{cta}</Link>
       </Button>
     </div>
@@ -196,18 +196,20 @@ function MyOrders() {
     trackHref?: { kind: "food" | "grocery" | "ride" | "package"; id: string };
     reorderHref?: "/app/food" | "/app/grocery" | "/app/ride" | "/app/package";
   }) => (
-    <div className="rounded-xl border bg-card p-4">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="font-semibold">{title}</h3>
-        <Badge variant="outline" className={statusBadgeClass(status)}>
+    <div className="rounded-xl border bg-card p-4 shadow-sm transition-colors hover:border-primary/25 sm:p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="truncate font-semibold tracking-tight">{title}</h3>
+          <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">{sub}</p>
+          <p className="mt-1.5 text-xs text-muted-foreground">{meta}</p>
+        </div>
+        <Badge variant="outline" className={`shrink-0 capitalize ${statusBadgeClass(status)}`}>
           {status.replaceAll("_", " ")}
         </Badge>
       </div>
-      <p className="mt-1 text-sm text-muted-foreground">{sub}</p>
-      <div className="mt-3 flex items-center justify-between gap-2">
-        <span className="text-xs text-muted-foreground">{meta}</span>
-        <div className="flex items-center gap-2">
-          <span className="font-medium">{amount}</span>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-3.5">
+        <span className="text-base font-bold tracking-tight">{amount}</span>
+        <div className="flex flex-wrap items-center gap-2">
           {isMobile && trackHref ? (
             <Drawer>
               <DrawerTrigger asChild>
@@ -249,7 +251,7 @@ function MyOrders() {
                   {ACTIVE(status) && (
                     <Button
                       variant="outline"
-                      className="min-h-11"
+                      className="min-h-11 text-destructive hover:text-destructive"
                       disabled={cancelling === trackHref.id}
                       onClick={() => cancel(trackHref.kind, trackHref.id)}
                     >
@@ -267,7 +269,7 @@ function MyOrders() {
           ) : (
             <>
               {trackHref && ACTIVE(status) && (
-                <Button asChild size="sm" variant="outline" className="min-h-11">
+                <Button asChild size="sm" className="min-h-11">
                   <Link to="/app/track" search={{ id: trackHref.id, kind: trackHref.kind }}>
                     Track
                   </Link>
@@ -288,8 +290,8 @@ function MyOrders() {
               {trackHref && ACTIVE(status) && (
                 <Button
                   size="sm"
-                  variant="outline"
-                  className="min-h-11"
+                  variant="ghost"
+                  className="min-h-11 text-destructive hover:text-destructive"
                   disabled={cancelling === trackHref.id}
                   onClick={() => cancel(trackHref.kind, trackHref.id)}
                 >
@@ -301,7 +303,7 @@ function MyOrders() {
         </div>
       </div>
       {ACTIVE(status) && (
-        <p className="mt-3 text-xs text-muted-foreground">
+        <p className="mt-2.5 text-xs text-muted-foreground">
           Cancellation is available before pickup or trip start.
         </p>
       )}
@@ -309,22 +311,40 @@ function MyOrders() {
   );
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <h1 className="text-2xl font-bold">My orders</h1>
-      {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+    <div className="page-shell mx-auto max-w-5xl">
+      <div>
+        <p className="eyebrow">Activity</p>
+        <h1 className="page-title mt-1">My orders</h1>
+        <p className="page-subtitle">
+          Track active deliveries, revisit past orders, and reorder in a tap.
+        </p>
+      </div>
+      {error && (
+        <p className="mt-4 rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+          {error}
+        </p>
+      )}
       {loading ? (
         <div className="mt-6 space-y-3">
-          <Skeleton className="h-10 w-full max-w-md" />
-          <Skeleton className="h-28 w-full" />
-          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-11 w-full max-w-md rounded-xl" />
+          <Skeleton className="h-32 w-full rounded-xl" />
+          <Skeleton className="h-32 w-full rounded-xl" />
         </div>
       ) : (
         <Tabs defaultValue="food" className="mt-6">
-          <TabsList>
-            <TabsTrigger value="food">Food ({food.length})</TabsTrigger>
-            <TabsTrigger value="grocery">Grocery ({grocery.length})</TabsTrigger>
-            <TabsTrigger value="rides">Rides ({rides.length})</TabsTrigger>
-            <TabsTrigger value="packages">Packages ({pkgs.length})</TabsTrigger>
+          <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-xl border bg-card p-1 shadow-sm sm:w-auto">
+            <TabsTrigger value="food" className="min-h-9 rounded-lg px-3.5">
+              Food ({food.length})
+            </TabsTrigger>
+            <TabsTrigger value="grocery" className="min-h-9 rounded-lg px-3.5">
+              Grocery ({grocery.length})
+            </TabsTrigger>
+            <TabsTrigger value="rides" className="min-h-9 rounded-lg px-3.5">
+              Rides ({rides.length})
+            </TabsTrigger>
+            <TabsTrigger value="packages" className="min-h-9 rounded-lg px-3.5">
+              Packages ({pkgs.length})
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="food">

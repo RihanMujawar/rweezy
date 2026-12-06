@@ -10,6 +10,7 @@ import { useRiderBroadcast } from "@/lib/use-rider-broadcast";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { ChatPanel } from "@/components/chat-panel";
+import { MapPin, Navigation, Phone, XCircle } from "lucide-react";
 
 const searchSchema = z.object({
   id: z.string().optional(),
@@ -115,77 +116,131 @@ function ActiveRide() {
         roles.includes("rider") || roles.includes("admin") || roles.includes("all_in_one_partner")
       }
     >
-      <div className="container mx-auto px-4 py-8">
-        <h1 className="text-2xl font-bold">
-          Active {table === "package_deliveries" ? "package" : "trip"}
-        </h1>
+      <div className="page-shell mx-auto max-w-5xl">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="eyebrow">Rider</p>
+            <h1 className="page-title mt-1">
+              Active {table === "package_deliveries" ? "package" : "trip"}
+            </h1>
+            <p className="page-subtitle">
+              Track the route, update status, and stay in touch with the customer.
+            </p>
+          </div>
+          {job && (
+            <Badge variant="secondary" className="w-fit capitalize">
+              <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-primary" />
+              {job.status}
+            </Badge>
+          )}
+        </div>
 
         {loading ? (
-          <p className="mt-4 text-muted-foreground">Loading...</p>
+          <div className="mt-6 rounded-xl border bg-card p-10 text-center text-sm text-muted-foreground shadow-sm">
+            Loading active job...
+          </div>
         ) : !job ? (
-          <div className="mt-8 rounded-2xl border bg-card p-12 text-center text-muted-foreground">
-            <p>No active job.</p>
-            <Button asChild className="mt-4">
+          <div className="mt-6 rounded-xl border border-dashed bg-card p-10 text-center shadow-sm">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-muted">
+              <Navigation className="h-6 w-6 text-muted-foreground" />
+            </div>
+            <p className="mt-4 font-semibold">No active job</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              When you accept a ride or package, it will appear here.
+            </p>
+            <Button asChild className="mt-5">
               <Link to="/rider">Find jobs</Link>
             </Button>
           </div>
         ) : (
-          <>
-            <div className="mt-4">
-              {mounted && (
-                <RouteMap
-                  pickup={{ lat: job.pickup_lat, lng: job.pickup_lng }}
-                  drop={{ lat: job.drop_lat, lng: job.drop_lng }}
-                  height={420}
-                />
-              )}
-            </div>
+          <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+            <div className="space-y-4">
+              <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+                {mounted && (
+                  <RouteMap
+                    pickup={{ lat: job.pickup_lat, lng: job.pickup_lng }}
+                    drop={{ lat: job.drop_lat, lng: job.drop_lng }}
+                    height={420}
+                  />
+                )}
+              </div>
 
-            <div className="mt-4 rounded-2xl border bg-card p-6">
-              <div className="flex items-center justify-between">
-                <div className="flex flex-col gap-1">
-                  <Badge className="w-fit">{job.status}</Badge>
-                  {job.profiles?.full_name && (
-                    <span className="text-sm font-medium">{job.profiles.full_name}</span>
+              <div className="rounded-xl border bg-card p-5 shadow-sm">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <p className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">
+                      Job details
+                    </p>
+                    <p className="mt-1 text-lg font-semibold">
+                      {job.profiles?.full_name || "Customer"}
+                    </p>
+                  </div>
+                  <div className="text-left sm:text-right">
+                    <p className="text-xs text-muted-foreground">Estimated fare</p>
+                    <p className="text-2xl font-bold tracking-tight tabular-nums">
+                      {job.fare_estimate ? `₹${Number(job.fare_estimate).toFixed(0)}` : "—"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4 space-y-3">
+                  <div className="flex items-start gap-3 rounded-lg border bg-muted/20 p-3">
+                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
+                      <span className="h-2 w-2 rounded-full bg-current" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-muted-foreground">Pickup</p>
+                      <p className="text-sm font-medium">{job.pickup_address}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3 rounded-lg border bg-muted/20 p-3">
+                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-red-500/10 text-red-600">
+                      <MapPin className="h-3.5 w-3.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-muted-foreground">Drop-off</p>
+                      <p className="text-sm font-medium">{job.drop_address}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-5 flex flex-wrap gap-2 border-t pt-4">
+                  {NEXT_STATUS[job.status] && (
+                    <Button onClick={advance} className="min-h-11">
+                      {NEXT_STATUS[job.status]!.label}
+                    </Button>
+                  )}
+                  {job.profiles?.phone && (
+                    <Button variant="outline" className="min-h-11" asChild>
+                      <a href={`tel:${job.profiles.phone}`}>
+                        <Phone className="mr-2 h-4 w-4" /> Call customer
+                      </a>
+                    </Button>
+                  )}
+                  {job.status !== "completed" && job.status !== "cancelled" && (
+                    <Button
+                      variant="ghost"
+                      className="min-h-11 text-muted-foreground"
+                      onClick={cancel}
+                    >
+                      <XCircle className="mr-2 h-4 w-4" /> Cancel job
+                    </Button>
                   )}
                 </div>
-                {job.fare_estimate && (
-                  <span className="font-semibold">₹{Number(job.fare_estimate).toFixed(0)}</span>
-                )}
-              </div>
-              <div className="mt-3 space-y-1 text-sm">
-                <p>
-                  <span className="text-green-600">●</span> Pickup: {job.pickup_address}
-                </p>
-                <p>
-                  <span className="text-red-600">●</span> Drop: {job.drop_address}
-                </p>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {NEXT_STATUS[job.status] && (
-                  <Button onClick={advance}>{NEXT_STATUS[job.status]!.label}</Button>
-                )}
-                {job.status !== "completed" && job.status !== "cancelled" && (
-                  <Button variant="outline" onClick={cancel}>
-                    Cancel
-                  </Button>
-                )}
-                {job.profiles?.phone && (
-                  <Button variant="outline" asChild>
-                    <a href={`tel:${job.profiles.phone}`}>Call customer</a>
-                  </Button>
-                )}
               </div>
             </div>
 
-            <div className="mt-4">
-              <ChatPanel
-                kind={table === "package_deliveries" ? "package" : "ride"}
-                serviceId={job.id}
-                title="Chat with customer"
-              />
+            <div className="space-y-4">
+              <div className="rounded-xl border bg-card p-4 shadow-sm">
+                <p className="mb-3 text-sm font-semibold">Customer chat</p>
+                <ChatPanel
+                  kind={table === "package_deliveries" ? "package" : "ride"}
+                  serviceId={job.id}
+                  title="Chat with customer"
+                />
+              </div>
             </div>
-          </>
+          </div>
         )}
       </div>
     </RoleGate>

@@ -15,9 +15,11 @@ export function EmptyState({
   onRetry?: () => void;
 }) {
   return (
-    <div className="rounded-2xl border bg-card p-10 text-center">
-      <h2 className="text-lg font-semibold">{title}</h2>
-      <p className="mt-2 text-sm text-muted-foreground">{description}</p>
+    <div className="rounded-xl border border-dashed bg-card px-6 py-12 text-center shadow-sm">
+      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+      <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+        {description}
+      </p>
       <div className="mt-6 flex flex-wrap justify-center gap-2">
         {onRetry && (
           <Button type="button" variant="outline" onClick={onRetry}>

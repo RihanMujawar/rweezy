@@ -176,7 +176,7 @@ export function useGlobalNotifications() {
           .getMine()
           .then((data) => {
             const nextSnapshot = new Map<string, string>();
-            const entries: Array<[string, string, string]> = [
+            const entries: Array<readonly [string, string, string]> = [
               ...(
                 (data.food as { id: string; status: string; rider_id?: string | null }[]) ?? []
               ).map((order) => [`food:${order.id}`, order.status, "Food order"] as const),

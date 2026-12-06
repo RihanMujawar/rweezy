@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { ChatPanel } from "@/components/chat-panel";
 import { api } from "@/lib/api";
 import { useOrderRealtime } from "@/hooks/use-order-realtime";
+import { MapPin } from "lucide-react";
 
 const KIND_TO_TABLE = {
   ride: "rides",
@@ -128,8 +129,22 @@ function TrackOrder() {
   });
 
   if (loading) return <PageLoadingSkeleton />;
-  if (error) return <div className="container mx-auto px-4 py-8 text-red-600">{error}</div>;
-  if (!row) return <div className="container mx-auto px-4 py-8">Not found.</div>;
+  if (error)
+    return (
+      <div className="page-shell mx-auto max-w-4xl">
+        <p className="rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+          {error}
+        </p>
+      </div>
+    );
+  if (!row)
+    return (
+      <div className="page-shell mx-auto max-w-4xl">
+        <div className="rounded-xl border border-dashed bg-card p-12 text-center text-sm text-muted-foreground">
+          Not found.
+        </div>
+      </div>
+    );
 
   // Coordinates depend on kind: rides/packages have pickup+drop; food/grocery have store location + delivery
   let pickup: LatLng | null = null;
@@ -164,28 +179,40 @@ function TrackOrder() {
   const fare = row.fare_estimate ?? row.total ?? 0;
 
   return (
-    <div className="container mx-auto px-4 py-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Track {kind}</h1>
-        <Button asChild variant="outline" size="sm">
+    <div className="page-shell mx-auto max-w-4xl">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="eyebrow">Live tracking</p>
+          <h1 className="page-title mt-1 capitalize">Track {kind}</h1>
+          <p className="page-subtitle">Follow your delivery in real time.</p>
+        </div>
+        <Button asChild variant="outline" size="sm" className="self-start sm:self-auto">
           <Link to="/app/orders">Back to orders</Link>
         </Button>
       </div>
 
-      <div className="mt-4 rounded-2xl border bg-card p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-6 rounded-xl border bg-card p-5 shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <Badge>{row.status}</Badge>
-            <p className="mt-1 text-lg font-semibold">{statusLabel(row.status, kind)}</p>
+            <Badge variant="secondary" className="capitalize">
+              {row.status}
+            </Badge>
+            <p className="mt-2 text-lg font-semibold tracking-tight">
+              {statusLabel(row.status, kind)}
+            </p>
           </div>
-          <div className="text-right">
-            <div className="text-xs text-muted-foreground">ETA</div>
-            <div className="text-2xl font-bold">{rider ? `${etaMin} min` : "—"}</div>
+          <div className="rounded-xl border bg-muted/40 px-4 py-2.5 text-right">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              ETA
+            </div>
+            <div className="text-2xl font-bold tracking-tight">{rider ? `${etaMin} min` : "—"}</div>
             <div className="text-xs text-muted-foreground">{remainingKm.toFixed(2)} km away</div>
           </div>
         </div>
         {!row.rider_id && (
-          <p className="mt-3 text-sm text-amber-600">Waiting for a rider to accept…</p>
+          <p className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-sm text-amber-600 dark:text-amber-400">
+            Waiting for a rider to accept…
+          </p>
         )}
         {row.rider_id && !rider && (
           <p className="mt-3 text-sm text-muted-foreground">
@@ -204,22 +231,25 @@ function TrackOrder() {
           </p>
         )}
         {row.delivery_pin && row.status !== "delivered" && row.status !== "completed" && (
-          <p className="mt-2 rounded-lg bg-secondary px-3 py-2 font-mono text-sm font-semibold">
+          <p className="mt-3 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2.5 font-mono text-sm font-semibold">
             Share this PIN with your delivery partner: {row.delivery_pin}
           </p>
         )}
         {row.partner && (
-          <div className="mt-3 rounded-lg bg-muted p-3 text-sm">
+          <div className="mt-3 rounded-lg border bg-muted/40 p-3 text-sm">
             <div className="font-medium">
               {kind === "ride" || kind === "package" ? "Rider" : "Delivery partner"}:{" "}
               {row.partner.full_name || "Assigned partner"}
             </div>
             {row.partner.phone && (
-              <a className="text-primary underline" href={`tel:${row.partner.phone}`}>
+              <a
+                className="text-primary underline underline-offset-4"
+                href={`tel:${row.partner.phone}`}
+              >
                 Call {row.partner.phone}
               </a>
             )}
-            <div className="text-xs text-muted-foreground">
+            <div className="mt-1 text-xs text-muted-foreground">
               Vehicle/contact details are shown when available on the partner profile.
             </div>
           </div>
@@ -227,28 +257,41 @@ function TrackOrder() {
       </div>
 
       {pickup && drop && mounted && (
-        <div className="mt-4">
+        <div className="mt-4 overflow-hidden rounded-xl border bg-card p-2 shadow-sm">
           <RouteMap pickup={pickup} drop={drop} rider={rider} height={420} />
         </div>
       )}
 
-      <div className="mt-4 rounded-2xl border bg-card p-4 text-sm">
-        {row.pickup_address && (
-          <p>
-            <span className="text-green-600">●</span> Pickup: {row.pickup_address}
-          </p>
+      <div className="mt-4 rounded-xl border bg-card p-5 text-sm shadow-sm">
+        <div className="space-y-2.5">
+          {row.pickup_address && (
+            <p className="flex items-start gap-2">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+              <span>
+                <span className="font-medium">Pickup:</span> {row.pickup_address}
+              </span>
+            </p>
+          )}
+          {row.drop_address && (
+            <p className="flex items-start gap-2">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
+              <span>
+                <span className="font-medium">Drop:</span> {row.drop_address}
+              </span>
+            </p>
+          )}
+          {row.delivery_address && (
+            <p className="flex items-start gap-2">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
+              <span>
+                <span className="font-medium">Delivery:</span> {row.delivery_address}
+              </span>
+            </p>
+          )}
+        </div>
+        {fare > 0 && (
+          <p className="mt-3 border-t pt-3 font-semibold">Total: ₹{Number(fare).toFixed(0)}</p>
         )}
-        {row.drop_address && (
-          <p>
-            <span className="text-red-600">●</span> Drop: {row.drop_address}
-          </p>
-        )}
-        {row.delivery_address && (
-          <p>
-            <span className="text-red-600">●</span> Delivery: {row.delivery_address}
-          </p>
-        )}
-        {fare > 0 && <p className="mt-2 font-semibold">Total: ₹{Number(fare).toFixed(0)}</p>}
       </div>
 
       <div className="mt-4">

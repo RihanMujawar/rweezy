@@ -95,22 +95,34 @@ export function MobileBottomNav() {
       ? [
           { type: "link", title: "Home", to: "/app", icon: Home },
           ...businessItems,
-          { type: "action", title: "Business", onClick: toggleMode, icon: BriefcaseBusiness },
+          {
+            type: "action" as const,
+            title: "Business",
+            onClick: toggleMode,
+            icon: BriefcaseBusiness,
+          },
           { type: "link", title: "Profile", to: "/app/profile", icon: User },
         ]
       : [
           ...customerItems,
           ...(hasBusinessMode
-            ? [{ type: "action", title: "Business", onClick: toggleMode, icon: BriefcaseBusiness }]
+            ? [
+                {
+                  type: "action" as const,
+                  title: "Business",
+                  onClick: toggleMode,
+                  icon: BriefcaseBusiness,
+                },
+              ]
             : []),
         ];
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] md:hidden pointer-events-none">
+    <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(env(safe-area-inset-bottom)+0.65rem)] md:hidden">
       <motion.div
         layout
         className={cn(
-          "mx-auto grid max-w-lg rounded-3xl border border-white/20 bg-background/60 p-2 shadow-2xl backdrop-blur-3xl pointer-events-auto",
+          "pointer-events-auto mx-auto grid max-w-lg gap-0.5 rounded-2xl border border-border bg-card/95 p-1.5 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.4)] backdrop-blur-xl",
           items.length === 5 && "grid-cols-5",
           items.length === 6 && "grid-cols-6",
           items.length === 7 && "grid-cols-7",
@@ -131,21 +143,24 @@ export function MobileBottomNav() {
                 exit={{ opacity: 0, scale: 0.8 }}
                 whileTap={{ scale: 0.9 }}
                 className={cn(
-                  "relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 transition-all duration-300",
-                  active
-                    ? "text-primary-foreground"
-                    : "text-foreground/50 hover:text-foreground/80",
+                  "relative flex min-h-[50px] flex-col items-center justify-center gap-1 rounded-xl px-0.5 transition-colors duration-200",
+                  active ? "text-primary" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {active && (
                   <motion.div
                     layoutId="mobile-nav-active"
-                    className="absolute inset-0 bg-primary rounded-2xl -z-10 shadow-lg shadow-primary/30"
-                    transition={{ type: "spring", bounce: 0.25, duration: 0.5 }}
+                    className="absolute inset-0 -z-10 rounded-xl bg-primary/10"
+                    transition={{ type: "spring", bounce: 0.15, duration: 0.45 }}
                   />
                 )}
-                <Icon className="h-5 w-5" />
-                <span className="max-w-full truncate text-[9px] font-bold leading-none uppercase tracking-tighter">
+                <Icon className={cn("h-[18px] w-[18px]", active && "stroke-[2.4]")} />
+                <span
+                  className={cn(
+                    "max-w-full truncate text-[9px] leading-none tracking-tight",
+                    active ? "font-bold" : "font-medium",
+                  )}
+                >
                   {item.title}
                 </span>
               </motion.div>

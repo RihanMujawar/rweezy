@@ -12,10 +12,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, MapPin, ShoppingBasket } from "lucide-react";
 import { toast } from "sonner";
 import { RoleGate } from "@/components/coming-soon";
 import { api } from "@/lib/api";
+import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/_protected/admin/grocery-stores")({
   component: AdminStores,
@@ -106,11 +107,13 @@ function AdminStores() {
 
   return (
     <RoleGate allowed={["admin"]} hasAny={roles.includes("admin")}>
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-between">
+      <div className="page-shell mx-auto max-w-7xl">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold">Grocery stores</h1>
-            {refreshing && <p className="text-xs text-muted-foreground">Refreshing list...</p>}
+            <p className="eyebrow">Administration</p>
+            <h1 className="page-title mt-1">Grocery stores</h1>
+            <p className="page-subtitle">Manage grocery store listings and assigned managers.</p>
+            {refreshing && <p className="mt-1 text-xs text-muted-foreground">Refreshing list...</p>}
           </div>
           <Dialog
             open={open}
@@ -124,41 +127,44 @@ function AdminStores() {
                 <Plus className="mr-2 h-4 w-4" /> Add store
               </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
               <DialogHeader>
                 <DialogTitle>{editing.id ? "Edit" : "New"} store</DialogTitle>
               </DialogHeader>
-              <div className="space-y-3">
-                <div>
+              <div className="space-y-4">
+                <div className="space-y-1.5">
                   <Label>Name</Label>
                   <Input
                     value={editing.name ?? ""}
                     onChange={(e) => setEditing({ ...editing, name: e.target.value })}
+                    placeholder="Store name"
                   />
                 </div>
-                <div>
+                <div className="space-y-1.5">
                   <Label>Description</Label>
                   <Textarea
                     value={editing.description ?? ""}
                     onChange={(e) => setEditing({ ...editing, description: e.target.value })}
+                    placeholder="Short description"
                   />
                 </div>
-                <div>
+                <div className="space-y-1.5">
                   <Label>Address</Label>
                   <Input
                     value={editing.address ?? ""}
                     onChange={(e) => setEditing({ ...editing, address: e.target.value })}
+                    placeholder="Street address"
                   />
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
                     <Label>Town name</Label>
                     <Input
                       value={editing.town_name ?? ""}
                       onChange={(e) => setEditing({ ...editing, town_name: e.target.value })}
                     />
                   </div>
-                  <div>
+                  <div className="space-y-1.5">
                     <Label>Pincode</Label>
                     <Input
                       inputMode="numeric"
@@ -167,23 +173,24 @@ function AdminStores() {
                     />
                   </div>
                 </div>
-                <div>
+                <div className="space-y-1.5">
                   <Label>Image URL</Label>
                   <Input
                     value={editing.image_url ?? ""}
                     onChange={(e) => setEditing({ ...editing, image_url: e.target.value })}
+                    placeholder="https://..."
                   />
                 </div>
-                <div>
+                <div className="space-y-1.5">
                   <Label>Manager user ID</Label>
                   <Input
                     value={editing.manager_id ?? ""}
                     onChange={(e) => setEditing({ ...editing, manager_id: e.target.value })}
-                    placeholder="uuid"
+                    placeholder="Paste user ID"
                   />
                 </div>
                 <Button onClick={save} className="w-full">
-                  Save
+                  Save store
                 </Button>
               </div>
             </DialogContent>
@@ -191,42 +198,85 @@ function AdminStores() {
         </div>
 
         <div className="mt-6 space-y-3">
+          {list.length === 0 && (
+            <div className="rounded-xl border border-dashed bg-card p-10 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+                <ShoppingBasket className="h-6 w-6 text-primary" />
+              </div>
+              <p className="mt-3 text-sm font-medium">No grocery stores yet</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Add a store to start listing grocery inventory.
+              </p>
+            </div>
+          )}
           {list.map((r) => (
-            <div key={r.id} className="flex items-center gap-4 rounded-xl border bg-card p-4">
-              <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg bg-muted">
-                {r.image_url && (
+            <div
+              key={r.id}
+              className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm sm:flex-row sm:items-center"
+            >
+              <div className="h-20 w-full shrink-0 overflow-hidden rounded-lg border bg-muted sm:h-16 sm:w-20">
+                {r.image_url ? (
                   <img src={r.image_url} alt={r.name} className="h-full w-full object-cover" />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-muted-foreground/40">
+                    <ShoppingBasket className="h-6 w-6" />
+                  </div>
                 )}
               </div>
-              <div className="flex-1">
-                <h3 className="font-semibold">{r.name}</h3>
-                <p className="text-xs text-muted-foreground">{r.address}</p>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="font-semibold">{r.name}</h3>
+                  <Badge variant={r.is_open ? "secondary" : "outline"}>
+                    <span
+                      className={`mr-1.5 h-1.5 w-1.5 rounded-full ${r.is_open ? "bg-emerald-500" : "bg-muted-foreground"}`}
+                    />
+                    {r.is_open ? "Open" : "Closed"}
+                  </Badge>
+                </div>
+                {r.address && (
+                  <p className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">
+                    <MapPin className="mt-0.5 h-3 w-3 shrink-0" />
+                    <span className="truncate">{r.address}</span>
+                  </p>
+                )}
                 {(r.town_name || r.pincode) && (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="mt-0.5 pl-[18px] text-xs text-muted-foreground">
                     {[r.town_name, r.pincode].filter(Boolean).join(" ")}
                   </p>
                 )}
-                <p className="text-xs text-muted-foreground">
-                  Manager: {r.manager_id ?? "unassigned"}
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Manager:{" "}
+                  <span className={r.manager_id ? "font-medium text-foreground" : "italic"}>
+                    {r.manager_id ?? "unassigned"}
+                  </span>
                 </p>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setEditing(r);
-                  setOpen(true);
-                }}
-              >
-                Edit
-              </Button>
-              <Button variant="outline" size="icon" onClick={() => del(r.id)}>
-                <Trash2 className="h-4 w-4" />
-              </Button>
+              <div className="flex shrink-0 gap-2 sm:self-center">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setEditing(r);
+                    setOpen(true);
+                  }}
+                >
+                  Edit
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-destructive hover:text-destructive"
+                  onClick={() => del(r.id)}
+                >
+                  <Trash2 className="mr-1.5 h-4 w-4" /> Delete
+                </Button>
+              </div>
             </div>
           ))}
-          <div className="flex items-center justify-between rounded-xl border bg-card p-3">
-            <div className="text-sm text-muted-foreground">Page {page} (20 per request)</div>
+          <div className="flex items-center justify-between rounded-xl border bg-card p-3 shadow-sm">
+            <div className="text-sm text-muted-foreground">
+              Page <span className="font-medium text-foreground">{page}</span> · 20 per request
+            </div>
             <div className="flex gap-2">
               <Button
                 variant="outline"

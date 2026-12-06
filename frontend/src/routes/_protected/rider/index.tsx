@@ -278,20 +278,22 @@ function RiderList() {
 
   const renderHistoryRides = (list: HistoryRide[]) =>
     list.length === 0 ? (
-      <p className="rounded-2xl border bg-card p-12 text-center text-muted-foreground">
-        <History className="mx-auto mb-2 h-8 w-8" />
+      <div className="rounded-xl border border-dashed bg-card p-10 text-center text-sm text-muted-foreground shadow-sm">
+        <History className="mx-auto mb-2 h-8 w-8 text-muted-foreground/60" />
         No ride history yet.
-      </p>
+      </div>
     ) : (
       <div className="space-y-3">
         {list.map((r) => {
           const Icon = VEHICLE_ICON[r.vehicle_type ?? "bike"] ?? Bike;
           return (
-            <div key={r.id} className="rounded-xl border bg-card p-4">
+            <div key={r.id} className="rounded-xl border bg-card p-4 shadow-sm">
               <div className="flex items-start justify-between gap-3">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <Badge className={statusColor(r.status)}>{r.status}</Badge>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="outline" className={`capitalize ${statusColor(r.status)}`}>
+                      {r.status.replace(/_/g, " ")}
+                    </Badge>
                     <Icon className="h-4 w-4" />
                     <span className="text-xs uppercase">{r.vehicle_type}</span>
                     {r.fare_estimate && (
@@ -321,10 +323,10 @@ function RiderList() {
 
   const renderHistoryPackages = (list: HistoryPackage[]) =>
     list.length === 0 ? (
-      <p className="rounded-2xl border bg-card p-12 text-center text-muted-foreground">
-        <History className="mx-auto mb-2 h-8 w-8" />
+      <div className="rounded-xl border border-dashed bg-card p-10 text-center text-sm text-muted-foreground shadow-sm">
+        <History className="mx-auto mb-2 h-8 w-8 text-muted-foreground/60" />
         No package history yet.
-      </p>
+      </div>
     ) : (
       <div className="space-y-3">
         {list.map((r) => (
@@ -366,50 +368,63 @@ function RiderList() {
         roles.includes("rider") || roles.includes("admin") || roles.includes("all_in_one_partner")
       }
     >
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center gap-2">
-          <Bike className="h-6 w-6" />
-          <h1 className="text-2xl font-bold">Rider dashboard</h1>
+      <div className="page-shell mx-auto max-w-7xl">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="eyebrow">Rider</p>
+            <h1 className="page-title mt-1">Dashboard</h1>
+            <p className="page-subtitle">
+              Track available jobs, manage active trips, and review your earnings.
+            </p>
+          </div>
+          <Badge variant={acceptingJobs ? "secondary" : "outline"} className="w-fit">
+            <span
+              className={`mr-1.5 h-1.5 w-1.5 rounded-full ${acceptingJobs ? "bg-emerald-500" : "bg-muted-foreground"}`}
+            />
+            {acceptingJobs ? "Online" : "Paused"}
+          </Badge>
         </div>
         {!loc && (
-          <p className="mt-2 text-xs text-amber-600">
-            Enable browser location to see distances and accept rides.
-          </p>
+          <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+            Enable browser location to see distances and accept nearby jobs.
+          </div>
         )}
 
-        <div className="mt-6 grid gap-3 rounded-lg border bg-card p-4 md:grid-cols-4">
-          <div>
-            <p className="text-xs text-muted-foreground">Accepting</p>
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="metric-card">
+            <p className="metric-label">Availability</p>
             <Button
               variant={acceptingJobs ? "default" : "outline"}
-              className="mt-2 min-h-11"
+              className="mt-3 min-h-11 w-full"
               onClick={() => setAcceptingJobs((value) => !value)}
             >
               <Power className="mr-2 h-4 w-4" /> {acceptingJobs ? "Online" : "Paused"}
             </Button>
           </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Today earnings</p>
-            <p className="mt-2 flex items-center text-2xl font-bold">
-              <IndianRupee className="h-5 w-5" />
+          <div className="metric-card">
+            <p className="metric-label">Today's earnings</p>
+            <p className="mt-2 flex items-center text-2xl font-bold tracking-tight tabular-nums">
+              <IndianRupee className="h-5 w-5 text-muted-foreground" />
               {todayEarnings.toFixed(0)}
             </p>
           </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Minimum fare</p>
+          <div className="metric-card">
+            <p className="metric-label">Minimum fare</p>
             <Input
               type="number"
               value={minFare}
               onChange={(event) => setMinFare(Number(event.target.value))}
-              className="mt-2 min-h-11"
+              className="mt-3 min-h-11"
+              aria-label="Minimum fare"
             />
           </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Sort jobs</p>
+          <div className="metric-card">
+            <p className="metric-label">Sort jobs</p>
             <select
               value={sortBy}
               onChange={(event) => setSortBy(event.target.value as "distance" | "fare" | "newest")}
-              className="mt-2 min-h-11 w-full rounded-md border bg-background px-3 text-sm"
+              className="mt-3 min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
+              aria-label="Sort jobs"
             >
               <option value="distance">Nearest pickup</option>
               <option value="fare">Highest fare</option>
@@ -418,10 +433,10 @@ function RiderList() {
           </div>
         </div>
 
-        <Tabs defaultValue="orders" className="mt-6">
+        <Tabs defaultValue="orders" className="mt-8">
           <TabsList className="flex-wrap">
             <TabsTrigger value="orders">
-              <MapIcon className="mr-2 h-4 w-4" /> Orders
+              <MapIcon className="mr-2 h-4 w-4" /> Jobs
             </TabsTrigger>
             <TabsTrigger value="history">
               <History className="mr-2 h-4 w-4" /> History
@@ -430,7 +445,9 @@ function RiderList() {
 
           <TabsContent value="orders">
             <div className="mt-4 space-y-6">
-              <OrdersMap orders={mapOrders} onAccept={handleAccept} height={600} />
+              <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+                <OrdersMap orders={mapOrders} onAccept={handleAccept} height={520} />
+              </div>
 
               <Tabs defaultValue="rides">
                 <TabsList className="flex-wrap">
@@ -448,11 +465,13 @@ function RiderList() {
                       {myRides.map((r) => {
                         const Icon = VEHICLE_ICON[r.vehicle_type ?? "bike"] ?? Bike;
                         return (
-                          <div key={r.id} className="rounded-xl border bg-card p-4">
-                            <div className="flex items-start justify-between gap-3">
-                              <div className="flex-1">
-                                <div className="flex items-center gap-2">
-                                  <Badge>{r.status}</Badge>
+                          <div key={r.id} className="rounded-xl border bg-card p-4 shadow-sm">
+                            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                              <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <Badge className="capitalize">
+                                    {r.status.replace(/_/g, " ")}
+                                  </Badge>
                                   {r.profiles?.full_name && (
                                     <span className="text-xs font-semibold">
                                       {r.profiles.full_name}
@@ -494,10 +513,13 @@ function RiderList() {
                     {loading ? (
                       <p className="text-muted-foreground">Loading...</p>
                     ) : availableRides.length === 0 ? (
-                      <p className="rounded-2xl border bg-card p-12 text-center text-muted-foreground">
-                        <MapPin className="mx-auto mb-2 h-8 w-8" />
-                        No ride requests in your area.
-                      </p>
+                      <div className="rounded-xl border border-dashed bg-card p-10 text-center shadow-sm">
+                        <MapPin className="mx-auto mb-2 h-8 w-8 text-muted-foreground/60" />
+                        <p className="font-medium">No ride requests nearby</p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          New requests will appear here automatically.
+                        </p>
+                      </div>
                     ) : (
                       <div className="space-y-3">
                         {availableRides.map((r) => {
@@ -505,11 +527,13 @@ function RiderList() {
                           const pickup = { lat: r.pickup_lat, lng: r.pickup_lng };
                           const tooFar = loc ? distanceKm(loc, pickup) > MAX_ACCEPT_KM : true;
                           return (
-                            <div key={r.id} className="rounded-xl border bg-card p-4">
-                              <div className="flex items-start justify-between gap-3">
-                                <div className="flex-1">
+                            <div key={r.id} className="rounded-xl border bg-card p-4 shadow-sm">
+                              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                                <div className="min-w-0 flex-1">
                                   <div className="flex flex-wrap items-center gap-2">
-                                    <Badge variant="secondary">{r.status}</Badge>
+                                    <Badge variant="secondary" className="capitalize">
+                                      {r.status.replace(/_/g, " ")}
+                                    </Badge>
                                     {r.profiles?.full_name && (
                                       <span className="text-xs font-semibold">
                                         {r.profiles.full_name}
@@ -537,10 +561,11 @@ function RiderList() {
                                 </div>
                                 <Button
                                   size="sm"
+                                  className="min-h-10 sm:min-w-28"
                                   disabled={tooFar}
                                   onClick={() => acceptRide(r.id, pickup)}
                                 >
-                                  {tooFar ? "Too far" : "Accept"}
+                                  {tooFar ? "Too far" : "Accept ride"}
                                 </Button>
                               </div>
                             </div>
@@ -556,11 +581,11 @@ function RiderList() {
                     <section>
                       <h2 className="mb-2 text-lg font-semibold">Your active package</h2>
                       {myPkgs.map((r) => (
-                        <div key={r.id} className="rounded-xl border bg-card p-4">
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="flex-1">
-                              <div className="flex items-center gap-2">
-                                <Badge>{r.status}</Badge>
+                        <div key={r.id} className="rounded-xl border bg-card p-4 shadow-sm">
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <Badge className="capitalize">{r.status.replace(/_/g, " ")}</Badge>
                                 {r.profiles?.full_name && (
                                   <span className="text-xs font-semibold">
                                     {r.profiles.full_name}
@@ -604,21 +629,26 @@ function RiderList() {
                       Available packages ({availablePkgs.length})
                     </h2>
                     {availablePkgs.length === 0 ? (
-                      <p className="rounded-2xl border bg-card p-12 text-center text-muted-foreground">
-                        <PackageIcon className="mx-auto mb-2 h-8 w-8" />
-                        No package requests in your area.
-                      </p>
+                      <div className="rounded-xl border border-dashed bg-card p-10 text-center shadow-sm">
+                        <PackageIcon className="mx-auto mb-2 h-8 w-8 text-muted-foreground/60" />
+                        <p className="font-medium">No package requests nearby</p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          New delivery requests will appear here automatically.
+                        </p>
+                      </div>
                     ) : (
                       <div className="space-y-3">
                         {availablePkgs.map((r) => {
                           const pickup = { lat: r.pickup_lat, lng: r.pickup_lng };
                           const tooFar = loc ? distanceKm(loc, pickup) > MAX_ACCEPT_KM : true;
                           return (
-                            <div key={r.id} className="rounded-xl border bg-card p-4">
-                              <div className="flex items-start justify-between gap-3">
-                                <div className="flex-1">
+                            <div key={r.id} className="rounded-xl border bg-card p-4 shadow-sm">
+                              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                                <div className="min-w-0 flex-1">
                                   <div className="flex flex-wrap items-center gap-2">
-                                    <Badge variant="secondary">{r.status}</Badge>
+                                    <Badge variant="secondary" className="capitalize">
+                                      {r.status.replace(/_/g, " ")}
+                                    </Badge>
                                     {r.profiles?.full_name && (
                                       <span className="text-xs font-semibold">
                                         {r.profiles.full_name}
@@ -646,10 +676,11 @@ function RiderList() {
                                 </div>
                                 <Button
                                   size="sm"
+                                  className="min-h-10 sm:min-w-28"
                                   disabled={tooFar}
                                   onClick={() => acceptPkg(r.id, pickup)}
                                 >
-                                  {tooFar ? "Too far" : "Accept"}
+                                  {tooFar ? "Too far" : "Accept package"}
                                 </Button>
                               </div>
                             </div>

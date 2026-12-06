@@ -17,6 +17,7 @@ const BUSINESS_ROLES: AppRole[] = [
   "grocery_manager",
   "delivery_boy",
   "rider",
+  "all_in_one_partner",
 ];
 
 function inferModeFromPath(pathname: string) {
@@ -24,6 +25,7 @@ function inferModeFromPath(pathname: string) {
     pathname.startsWith("/grocery-admin") ||
     pathname.startsWith("/delivery") ||
     pathname.startsWith("/rider") ||
+    pathname.startsWith("/all-in-one-partner") ||
     pathname.startsWith("/admin")
     ? "business"
     : "customer";

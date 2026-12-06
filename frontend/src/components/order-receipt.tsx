@@ -17,12 +17,17 @@ export function OrderReceipt({ receipt }: { receipt: ReceiptData }) {
   const eta = receipt.estimatedAt ? new Date(receipt.estimatedAt) : null;
 
   return (
-    <div className="container mx-auto max-w-2xl px-4 py-8">
-      <div className="rounded-2xl border bg-card p-6">
-        <h1 className="text-2xl font-bold">{receipt.title}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Receipt #{receipt.id?.slice(0, 8) ?? "pending"}
-        </p>
+    <div className="page-shell mx-auto max-w-2xl">
+      <div className="rounded-xl border bg-card p-6 shadow-sm">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="eyebrow">Receipt</p>
+            <h1 className="mt-1.5 text-2xl font-bold tracking-tight">{receipt.title}</h1>
+          </div>
+          <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+            #{receipt.id?.slice(0, 8) ?? "pending"}
+          </span>
+        </div>
         <ReceiptBody receipt={receipt} eta={eta} />
       </div>
     </div>
@@ -32,23 +37,26 @@ export function OrderReceipt({ receipt }: { receipt: ReceiptData }) {
 function ReceiptBody({ receipt, eta }: { receipt: ReceiptData; eta: Date | null }) {
   return (
     <>
-      <div className="mt-6 space-y-2 text-sm">
+      <div className="mt-6 space-y-2.5 text-sm">
         {receipt.lines.map((line) => (
           <div key={line.label} className="flex justify-between">
-            <span>{line.label}</span>
-            <span>₹{line.amount.toFixed(0)}</span>
+            <span className="text-muted-foreground">{line.label}</span>
+            <span className="font-medium">₹{line.amount.toFixed(0)}</span>
           </div>
         ))}
-        <div className="flex justify-between border-t pt-3 font-semibold">
+        <div className="flex justify-between border-t pt-3 text-base font-bold">
           <span>Total</span>
           <span>₹{receipt.total.toFixed(0)}</span>
         </div>
         {receipt.address && (
-          <p className="pt-2 text-muted-foreground">Deliver to: {receipt.address}</p>
+          <p className="pt-2 text-muted-foreground">
+            <span className="font-medium text-foreground">Deliver to: </span>
+            {receipt.address}
+          </p>
         )}
         {eta && <p className="text-muted-foreground">Estimated arrival: {eta.toLocaleString()}</p>}
         {receipt.deliveryPin && (
-          <p className="rounded-lg bg-secondary px-3 py-2 font-mono text-base font-semibold">
+          <p className="rounded-lg border bg-muted px-3 py-2 font-mono text-base font-semibold">
             Delivery PIN: {receipt.deliveryPin}
           </p>
         )}

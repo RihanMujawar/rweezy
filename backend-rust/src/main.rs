@@ -8,7 +8,7 @@
 
 use actix_cors::Cors;
 use actix_web::{middleware, web, App, HttpServer};
-use sqlx::postgres::PgPoolOptions;
+use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::Mutex;
@@ -52,9 +52,17 @@ async fn main() -> std::io::Result<()> {
     let config = Config::from_env();
 
     info!("Connecting to PostgreSQL database...");
+    // Enums live in the `rweezy` schema, so make it part of the connection
+    // search path. Without this SQLx reports enum types as `rweezy.orderstatus`
+    // while the models expect `orderstatus`, and every typed row decode fails.
+    let connect_options = config
+        .database_url
+        .parse::<PgConnectOptions>()
+        .expect("Invalid DATABASE_URL")
+        .options([("search_path", "rweezy,public")]);
     let pool = PgPoolOptions::new()
         .max_connections(config.database_max_connections)
-        .connect(&config.database_url)
+        .connect_with(connect_options)
         .await
         .expect("Failed to connect to database");
 

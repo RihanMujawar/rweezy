@@ -79,48 +79,52 @@ export function ManualLocationDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px] p-0 overflow-hidden border-white/10 bg-background/95 backdrop-blur-2xl">
-        <DialogHeader className="p-6 pb-0">
-          <DialogTitle className="text-2xl font-bold flex items-center gap-2">
-            <MapPin className="h-5 w-5 text-primary" />
+      <DialogContent className="overflow-hidden p-0 sm:max-w-[425px]">
+        <DialogHeader className="border-b px-6 py-5">
+          <DialogTitle className="flex items-center gap-2 text-lg font-bold tracking-tight">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <MapPin className="h-4 w-4" />
+            </span>
             Set your location
           </DialogTitle>
           <DialogDescription>
-            Enter your town name and pincode to see what's available in your area.
+            Enter your town name and pincode to see what&apos;s available in your area.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="p-6 space-y-4">
+        <div className="space-y-4 p-6">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Search location..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="pl-10 h-12 bg-white/5 border-white/10 focus-visible:ring-primary/30"
+              className="h-11 pl-10"
               autoFocus
             />
             {loading && (
-              <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
+              <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
             )}
           </div>
 
-          <div className="space-y-2 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+          <div className="max-h-[300px] space-y-1 overflow-y-auto pr-1">
             {suggestions.map((s) => (
               <button
                 key={s.id}
                 onClick={() => handleSelect(s)}
-                className="w-full text-left p-3 rounded-xl hover:bg-primary/10 transition-colors flex items-start gap-3 group border border-transparent hover:border-primary/20"
+                className="group flex w-full items-start gap-3 rounded-lg border border-transparent p-3 text-left transition-colors hover:border-border hover:bg-muted/60"
               >
-                <MapPin className="h-4 w-4 mt-1 text-muted-foreground group-hover:text-primary shrink-0" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
                 <span className="text-sm font-medium leading-tight">{s.label}</span>
               </button>
             ))}
             {query.length >= 2 && !loading && suggestions.length === 0 && (
-              <div className="text-center py-8 text-muted-foreground space-y-2">
-                <p className="text-sm font-semibold">😔 No service available here yet.</p>
-                <p className="text-xs">We're expanding rapidly.</p>
-                <p className="text-sm font-bold text-primary animate-pulse">Coming Soon!</p>
+              <div className="space-y-2 py-10 text-center text-muted-foreground">
+                <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-muted">
+                  <MapPin className="h-5 w-5 opacity-50" />
+                </span>
+                <p className="text-sm font-semibold text-foreground">No service here yet</p>
+                <p className="text-xs">We&apos;re expanding rapidly — check back soon.</p>
               </div>
             )}
           </div>

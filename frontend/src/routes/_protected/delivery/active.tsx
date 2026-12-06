@@ -5,11 +5,13 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { RoleGate } from "@/components/coming-soon";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 import { useRiderBroadcast } from "@/lib/use-rider-broadcast";
 import { api } from "@/lib/api";
 import { RouteMap, StaticPointMap, type LatLng } from "@/components/lazy-route-map";
 import { ChatPanel } from "@/components/chat-panel";
 import { DeliveryPinDialog } from "@/components/delivery-pin-dialog";
+import { MapPin, Phone } from "lucide-react";
 import { NavigationButton } from "@/components/navigation-button";
 import { PageLoadingSkeleton } from "@/components/loading-skeleton";
 
@@ -183,74 +185,93 @@ function DeliveryActive() {
     icon: string,
   ) =>
     list.length === 0 ? (
-      <p className="mt-8 rounded-2xl border bg-card p-12 text-center text-muted-foreground">
-        No active deliveries.
-      </p>
+      <div className="mt-6 rounded-xl border border-dashed bg-card p-10 text-center shadow-sm">
+        <p className="font-medium">No active deliveries</p>
+        <p className="mt-1 text-sm text-muted-foreground">Accepted jobs will appear here.</p>
+      </div>
     ) : (
-      <div className="mt-4 space-y-3">
-        {list.map((o) => (
-          <div key={o.id} className="rounded-xl border bg-card p-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold">
-                {icon} {nameOf(o)}
-              </h3>
-              <div className="flex flex-col items-end">
-                <span className="text-[10px] uppercase font-bold text-muted-foreground">
-                  {o.status}
-                </span>
-                {o.customer?.full_name && (
-                  <span className="text-xs font-medium">{o.customer.full_name}</span>
+      <div className="mt-4 space-y-4">
+        {list.map((o) => {
+          const delivery =
+            o.delivery_lat != null && o.delivery_lng != null
+              ? ({ lat: o.delivery_lat, lng: o.delivery_lng } as LatLng)
+              : null;
+          const rider =
+            o.rider_lat != null && o.rider_lng != null
+              ? ({ lat: o.rider_lat, lng: o.rider_lng } as LatLng)
+              : null;
+          return (
+            <div key={o.id} className="overflow-hidden rounded-xl border bg-card shadow-sm">
+              <div className="p-4 sm:p-5">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-semibold">{nameOf(o)}</h3>
+                      <Badge variant="secondary" className="capitalize">
+                        {o.status.replace(/_/g, " ")}
+                      </Badge>
+                    </div>
+                    {o.customer?.full_name && (
+                      <p className="mt-1 text-sm text-muted-foreground">{o.customer.full_name}</p>
+                    )}
+                  </div>
+                  <div className="text-left sm:text-right">
+                    <p className="text-xs text-muted-foreground">Order total</p>
+                    <p className="text-xl font-bold tracking-tight tabular-nums">
+                      ₹{Number(o.total).toFixed(2)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{o.delivery_address}</span>
+                </div>
+                {o.customer?.phone && (
+                  <a
+                    href={`tel:${o.customer.phone}`}
+                    className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+                  >
+                    <Phone className="h-4 w-4" /> {o.customer.phone}
+                  </a>
                 )}
-              </div>
-            </div>
-            <p className="mt-1 text-sm text-muted-foreground">📍 {o.delivery_address}</p>
-            {o.customer?.phone && (
-              <a
-                href={`tel:${o.customer.phone}`}
-                className="mt-1 block text-xs text-primary hover:underline"
-              >
-                📞 {o.customer.phone}
-              </a>
-            )}
-            {(() => {
-              const delivery =
-                o.delivery_lat != null && o.delivery_lng != null
-                  ? ({ lat: o.delivery_lat, lng: o.delivery_lng } as LatLng)
-                  : null;
-              const rider =
-                o.rider_lat != null && o.rider_lng != null
-                  ? ({ lat: o.rider_lat, lng: o.rider_lng } as LatLng)
-                  : null;
 
-              if (!delivery) return null;
+                {delivery && (
+                  <div className="mt-4 overflow-hidden rounded-lg border">
+                    {rider ? (
+                      <RouteMap pickup={rider} drop={delivery} rider={rider} height={220} />
+                    ) : (
+                      <StaticPointMap point={delivery} height={220} />
+                    )}
+                  </div>
+                )}
 
-              return (
-                <div className="mt-3">
-                  {rider ? (
-                    <RouteMap pickup={rider} drop={delivery} rider={rider} height={220} />
-                  ) : (
-                    <StaticPointMap point={delivery} height={220} />
+                <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-4">
+                  {NEXT[o.status] && (
+                    <Button className="min-h-11" onClick={() => advance(table, o)}>
+                      Mark {NEXT[o.status]?.replace(/_/g, " ")}
+                    </Button>
+                  )}
+                  {delivery && (
+                    <NavigationButton
+                      point={{ lat: delivery.lat, lng: delivery.lng }}
+                      label="Navigate"
+                      size="default"
+                    />
                   )}
                 </div>
-              );
-            })()}
-            <div className="mt-2 flex items-center justify-between">
-              <span className="font-medium">₹{Number(o.total).toFixed(2)}</span>
-              {NEXT[o.status] && (
-                <Button size="sm" onClick={() => advance(table, o)}>
-                  Mark {NEXT[o.status]}
-                </Button>
-              )}
+              </div>
+              <div className="border-t bg-muted/20 p-4">
+                <p className="mb-3 text-sm font-medium">Customer chat</p>
+                <ChatPanel
+                  kind={table === "food_orders" ? "food" : "grocery"}
+                  serviceId={o.id}
+                  title="Chat with customer"
+                />
+              </div>
             </div>
-            <div className="mt-3">
-              <ChatPanel
-                kind={table === "food_orders" ? "food" : "grocery"}
-                serviceId={o.id}
-                title="Chat with customer"
-              />
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     );
 
@@ -260,29 +281,30 @@ function DeliveryActive() {
     nameOf: (o: HistoryOrder) => string,
   ) =>
     list.length === 0 ? (
-      <p className="mt-8 rounded-2xl border bg-card p-12 text-center text-muted-foreground">
+      <div className="mt-6 rounded-xl border border-dashed bg-card p-10 text-center text-sm text-muted-foreground shadow-sm">
         No delivery history.
-      </p>
+      </div>
     ) : (
       <div className="mt-4 space-y-3">
         {list.map((o) => (
-          <div key={o.id} className="rounded-xl border bg-card p-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold">
-                {icon} {nameOf(o)}
-              </h3>
-              <span
-                className={`text-xs rounded-full px-2 py-1 font-medium ${statusColor(o.status)}`}
-              >
-                {o.status}
-              </span>
+          <div key={o.id} className="rounded-xl border bg-card p-4 shadow-sm">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0">
+                <h3 className="font-semibold">{nameOf(o)}</h3>
+                <p className="mt-1 flex items-start gap-1.5 text-sm text-muted-foreground">
+                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span>{o.delivery_address}</span>
+                </p>
+              </div>
+              <Badge variant="outline" className={`w-fit capitalize ${statusColor(o.status)}`}>
+                {o.status.replace(/_/g, " ")}
+              </Badge>
             </div>
-            <p className="mt-1 text-sm text-muted-foreground">📍 {o.delivery_address}</p>
-            <div className="mt-2 flex items-center justify-between">
+            <div className="mt-3 flex items-center justify-between border-t pt-3">
               <span className="text-xs text-muted-foreground">
                 {new Date(o.created_at).toLocaleString()}
               </span>
-              <span className="font-medium">₹{Number(o.total).toFixed(2)}</span>
+              <span className="font-semibold tabular-nums">₹{Number(o.total).toFixed(2)}</span>
             </div>
           </div>
         ))}
@@ -298,16 +320,36 @@ function DeliveryActive() {
         roles.includes("all_in_one_partner")
       }
     >
-      <div className="container mx-auto px-4 py-8">
-        <h1 className="text-2xl font-bold">Deliveries</h1>
-        {earnings && (
-          <p className="mt-2 text-sm text-muted-foreground">
-            Earnings — today ₹{earnings.todayEarnings.toFixed(0)}, this month ₹
-            {earnings.monthEarnings.toFixed(0)}
-          </p>
-        )}
+      <div className="page-shell mx-auto max-w-7xl">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="eyebrow">Delivery</p>
+            <h1 className="page-title mt-1">Active deliveries</h1>
+            <p className="page-subtitle">
+              Manage pickups, navigate to drop-offs, and confirm deliveries with a PIN.
+            </p>
+          </div>
+          {earnings && (
+            <div className="flex gap-3">
+              <div className="metric-card min-w-[140px]">
+                <p className="metric-label">Today</p>
+                <p className="mt-1 text-xl font-bold tracking-tight tabular-nums">
+                  ₹{earnings.todayEarnings.toFixed(0)}
+                </p>
+              </div>
+              <div className="metric-card min-w-[140px]">
+                <p className="metric-label">This month</p>
+                <p className="mt-1 text-xl font-bold tracking-tight tabular-nums">
+                  ₹{earnings.monthEarnings.toFixed(0)}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
         {loading ? (
-          <PageLoadingSkeleton />
+          <div className="mt-6">
+            <PageLoadingSkeleton />
+          </div>
         ) : (
           <Tabs defaultValue="active" className="mt-6">
             <TabsList>

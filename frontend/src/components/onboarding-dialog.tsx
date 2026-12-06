@@ -99,6 +99,16 @@ export function OnboardingDialog({ userId, email }: Props) {
     <Dialog open={open} onOpenChange={(next) => !next && finish()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
+          <div className="mb-1 flex items-center gap-1.5">
+            {[0, 1, 2].map((index) => (
+              <span
+                key={index}
+                className={`h-1.5 rounded-full transition-all ${
+                  index === step ? "w-6 bg-primary" : "w-1.5 bg-border"
+                }`}
+              />
+            ))}
+          </div>
           <DialogTitle>Welcome to Rweezy</DialogTitle>
           <DialogDescription>
             {step === 0 && "Set up your profile so orders and support reach you."}
@@ -148,8 +158,10 @@ export function OnboardingDialog({ userId, email }: Props) {
                 key={item.id}
                 type="button"
                 onClick={() => setPreferred(item.id)}
-                className={`rounded-lg border p-3 text-sm font-medium ${
-                  preferred === item.id ? "border-primary bg-primary/5" : ""
+                className={`rounded-lg border p-3 text-sm font-medium transition-colors ${
+                  preferred === item.id
+                    ? "border-primary bg-primary/5 text-primary"
+                    : "hover:border-foreground/20 hover:bg-muted/50"
                 }`}
               >
                 {item.label}

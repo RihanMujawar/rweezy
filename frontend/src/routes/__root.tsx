@@ -4,26 +4,29 @@ import { LocationProvider } from "@/lib/location-context";
 import { Toaster } from "@/components/ui/sonner";
 import { SystemThemeSync } from "@/components/system-theme-sync";
 import { AndroidAppDownloadPrompt } from "@/components/android-app-download-prompt";
+import { BrandLogo } from "@/components/brand";
+import { Button } from "@/components/ui/button";
 
 import appCss from "../styles.css?url";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
-        </div>
+    <div className="auth-backdrop flex min-h-screen flex-col items-center justify-center px-4 py-12 text-center">
+      <BrandLogo className="mb-10" />
+      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+        Error 404
+      </p>
+      <h1 className="mt-3 text-6xl font-extrabold tracking-tight">Page not found</h1>
+      <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
+        The page you&apos;re looking for doesn&apos;t exist or may have been moved.
+      </p>
+      <div className="mt-7 flex flex-wrap justify-center gap-2">
+        <Button asChild>
+          <Link to="/">Go home</Link>
+        </Button>
+        <Button variant="outline" asChild>
+          <Link to="/app">Open dashboard</Link>
+        </Button>
       </div>
     </div>
   );
@@ -47,7 +50,7 @@ export const Route = createRootRoute({
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap",
       },
       { rel: "stylesheet", href: appCss },
     ],

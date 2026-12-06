@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+import { BrandMark } from "@/components/brand";
 import {
   LayoutDashboard,
   UtensilsCrossed,
@@ -32,6 +32,7 @@ import {
   LogOut,
   BriefcaseBusiness,
   LifeBuoy,
+  ChevronRight,
 } from "lucide-react";
 
 type NavItem = { title: string; url: string; icon: typeof User; roles?: AppRole[] };
@@ -84,7 +85,8 @@ export function AppSidebar() {
   const { roles, user, signOut } = useAuth();
   const { mode, setMode } = useAppMode();
   const path = useRouterState({ select: (r) => r.location.pathname });
-  const isActive = (url: string) => path === url;
+  const isActive = (url: string) => path === url || (url !== "/app" && path.startsWith(`${url}/`));
+
   const businessGroups = useMemo(() => {
     const next: { label: string; items: NavItem[] }[] = [];
     if (roles.includes("hotel_manager")) next.push({ label: "Hotel manager", items: hotelNav });
@@ -104,25 +106,35 @@ export function AppSidebar() {
       ? businessGroups
       : [{ label: "Customer", items: customerNav }];
 
+  const displayName = user?.email?.split("@")[0] || "Account";
+
   return (
     <Sidebar
       collapsible="icon"
-      className="border-r border-border/50 bg-sidebar/50 backdrop-blur-2xl"
+      className="border-r border-sidebar-border bg-sidebar"
+      style={{ background: "var(--sidebar)" }}
     >
-      <SidebarHeader className="border-b border-border/10 pb-4">
+      <SidebarHeader className="gap-3 border-b border-sidebar-border/70 p-3">
         <Link
           to="/"
-          className="px-4 py-3 text-2xl font-black tracking-tighter bg-gradient-to-br from-foreground to-foreground/50 bg-clip-text text-transparent"
+          className="flex items-center gap-2.5 rounded-lg px-1.5 py-1.5 outline-none ring-sidebar-ring focus-visible:ring-2"
+          aria-label="Rweezy home"
         >
-          Rweezy
+          <BrandMark />
+          <span className="flex min-w-0 flex-col leading-none group-data-[collapsible=icon]:hidden">
+            <span className="text-[1.05rem] font-extrabold tracking-tight">Rweezy</span>
+            <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              Super app
+            </span>
+          </span>
         </Link>
         {hasBusinessMode && (
-          <div className="mx-4 grid grid-cols-2 rounded-xl bg-foreground/5 p-1 backdrop-blur-md border border-foreground/5">
+          <div className="grid grid-cols-2 gap-1 rounded-lg border border-sidebar-border bg-muted/60 p-1 group-data-[collapsible=icon]:hidden">
             <Button
               type="button"
               size="sm"
               variant={mode === "customer" ? "default" : "ghost"}
-              className="h-8 rounded-lg text-xs font-semibold transition-all"
+              className="h-7 rounded-md px-2 text-[11px] font-semibold shadow-none"
               onClick={() => setMode("customer")}
             >
               <User className="mr-1 h-3 w-3" />
@@ -132,7 +144,7 @@ export function AppSidebar() {
               type="button"
               size="sm"
               variant={mode === "business" ? "default" : "ghost"}
-              className="h-8 rounded-lg text-xs font-semibold transition-all"
+              className="h-7 rounded-md px-2 text-[11px] font-semibold shadow-none"
               onClick={() => setMode("business")}
             >
               <BriefcaseBusiness className="mr-1 h-3 w-3" />
@@ -141,69 +153,71 @@ export function AppSidebar() {
           </div>
         )}
       </SidebarHeader>
-      <SidebarContent className="px-2">
+      <SidebarContent className="px-1 py-2">
         {groups.map((g) => (
-          <SidebarGroup key={g.label}>
-            <SidebarGroupLabel className="px-4 text-[10px] font-bold uppercase tracking-widest text-foreground/40">
+          <SidebarGroup key={g.label} className="p-2">
+            <SidebarGroupLabel className="px-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/70">
               {g.label}
             </SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu>
-                {g.items.map((item) => (
-                  <SidebarMenuItem key={item.url}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={isActive(item.url)}
-                      className="group relative h-10 px-4 rounded-xl transition-all duration-300 hover:bg-foreground/5 active:scale-95"
-                    >
-                      <Link to={item.url} className="flex items-center gap-3">
-                        <item.icon
-                          className={cn(
-                            "h-4 w-4 transition-transform duration-300 group-hover:scale-110",
-                            isActive(item.url) ? "text-primary-foreground" : "text-foreground/60",
-                          )}
-                        />
-                        <span
-                          className={cn(
-                            "font-medium tracking-tight",
-                            isActive(item.url) ? "text-primary-foreground" : "text-foreground/80",
-                          )}
-                        >
-                          {item.title}
-                        </span>
-                        {isActive(item.url) && (
-                          <motion.div
-                            layoutId="active-nav"
-                            className="absolute inset-0 bg-primary rounded-xl -z-10 shadow-lg shadow-primary/20"
-                            transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                          />
+              <SidebarMenu className="gap-0.5">
+                {g.items.map((item) => {
+                  const active = isActive(item.url);
+                  return (
+                    <SidebarMenuItem key={item.url}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={active}
+                        tooltip={item.title}
+                        className={cn(
+                          "h-9 rounded-lg px-2.5 text-[13px] font-medium text-foreground/75 transition-colors",
+                          "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                          active &&
+                            "bg-sidebar-accent font-semibold text-sidebar-accent-foreground shadow-none",
                         )}
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
+                      >
+                        <Link to={item.url} className="flex items-center gap-2.5">
+                          <item.icon
+                            className={cn(
+                              "h-4 w-4 shrink-0",
+                              active ? "text-primary" : "text-muted-foreground",
+                            )}
+                          />
+                          <span className="truncate">{item.title}</span>
+                          <ChevronRight
+                            className={cn(
+                              "ml-auto h-3.5 w-3.5 opacity-0 transition-opacity",
+                              active ? "opacity-60" : "group-hover/menu-item:opacity-40",
+                            )}
+                          />
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
         ))}
       </SidebarContent>
-      <SidebarFooter className="border-t border-border/10 p-4">
-        <div className="mb-4 px-2">
-          <div className="text-[10px] font-bold uppercase tracking-widest text-foreground/40 mb-1">
-            Signed in as
+      <SidebarFooter className="border-t border-sidebar-border/70 p-3">
+        <div className="flex items-center gap-2.5 rounded-lg px-1 py-1 group-data-[collapsible=icon]:hidden">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold uppercase text-primary">
+            {displayName.slice(0, 1)}
           </div>
-          <div className="text-sm font-semibold text-foreground/80 truncate">
-            {user?.phone || user?.email}
+          <div className="min-w-0">
+            <div className="truncate text-xs font-semibold text-foreground">{displayName}</div>
+            <div className="truncate text-[10px] text-muted-foreground">{user?.email}</div>
           </div>
         </div>
         <Button
           variant="ghost"
           size="sm"
           onClick={signOut}
-          className="w-full justify-start h-10 rounded-xl hover:bg-destructive/10 hover:text-destructive transition-colors"
+          className="h-9 w-full justify-start rounded-lg px-2.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
         >
-          <LogOut className="mr-3 h-4 w-4" />
-          <span className="font-semibold">Sign out</span>
+          <LogOut className="h-4 w-4 shrink-0" />
+          <span className="font-medium group-data-[collapsible=icon]:hidden">Sign out</span>
         </Button>
       </SidebarFooter>
     </Sidebar>

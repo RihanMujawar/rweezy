@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { fieldErrors, phoneSchema, registerSchema } from "@/lib/validation";
 import { PhoneOtpVerification } from "@/components/phone-otp-verification";
+import { BrandLogo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -139,16 +140,11 @@ function PartnerRegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-transparent px-4 py-12 animate-fade-in-up">
-      <div className="w-full max-w-lg rounded-2xl border bg-card/60 p-8 shadow-2xl backdrop-blur-xl">
-        <Link
-          to="/"
-          className="text-2xl font-extrabold bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent hover:opacity-90 transition-opacity"
-        >
-          Rweezy
-        </Link>
-        <h1 className="mt-6 text-2xl font-bold tracking-tight">Create a partner account</h1>
-        <p className="text-sm text-muted-foreground">
+    <div className="auth-backdrop flex min-h-screen items-center justify-center px-4 py-12 animate-fade-in-up">
+      <div className="auth-card max-w-xl">
+        <BrandLogo subtitle="Partner program" />
+        <h1 className="mt-7 text-2xl font-bold tracking-tight">Create a partner account</h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
           Verify your phone with WhatsApp OTP, then create your partner account.
         </p>
 
@@ -200,7 +196,7 @@ function PartnerRegisterPage() {
               id="requestedRole"
               value={requestedRole}
               onChange={(e) => setRequestedRole(e.target.value as typeof requestedRole)}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              className="flex h-10 w-full rounded-lg border border-input bg-card px-3.5 py-2 text-sm shadow-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
             >
               {roleOptions.map((role) => (
                 <option key={role.value} value={role.value}>

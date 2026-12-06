@@ -26,8 +26,8 @@ export function ShellActions() {
           aria-label="Open order chats"
         >
           <Link to="/app/orders">
-            <MessageCircle className="h-5 w-5" />
-            <span className="absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-bold text-white">
+            <MessageCircle className="h-[18px] w-[18px]" />
+            <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">
               {activeOrders.length}
             </span>
           </Link>
@@ -41,9 +41,9 @@ export function ShellActions() {
         aria-label="Open cart"
       >
         <Link to={checkoutTo}>
-          <ShoppingCart className="h-5 w-5" />
+          <ShoppingCart className="h-[18px] w-[18px]" />
           {itemCount > 0 && (
-            <span className="absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+            <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">
               {itemCount}
             </span>
           )}

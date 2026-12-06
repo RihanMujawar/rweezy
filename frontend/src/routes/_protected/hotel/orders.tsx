@@ -17,6 +17,7 @@ import {
   Phone,
   Map as MapIcon,
   MessageSquare,
+  ShoppingBag,
 } from "lucide-react";
 import { useAlertsPreference } from "@/hooks/use-alerts-preference";
 import { OrdersMap, MapOrder } from "@/components/orders-map";
@@ -47,21 +48,21 @@ const NEXT: Record<string, string | null> = {
   ready: null, // delivery boy takes over
 };
 
-function statusColor(status: string) {
+function statusBadgeClass(status: string) {
   switch (status) {
     case "delivered":
     case "completed":
-      return "text-green-600";
+      return "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300";
     case "cancelled":
-      return "text-red-600";
+      return "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300";
     case "pending":
     case "accepted":
     case "preparing":
-      return "text-amber-600";
+      return "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300";
     case "ready":
-      return "text-blue-600";
+      return "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-300";
     default:
-      return "text-blue-600";
+      return "border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300";
   }
 }
 
@@ -169,7 +170,7 @@ function HotelOrders() {
   const avgPrep = preparingOrders.length * 15 + readyOrders.length * 20;
 
   const renderOrderCard = (o: Order, showActions: boolean) => (
-    <div key={o.id} className="rounded-xl border bg-card p-4">
+    <div key={o.id} className="surface-card p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           {showActions && (
@@ -180,45 +181,76 @@ function HotelOrders() {
               className="mt-1"
             />
           )}
-          <div>
-            <div className="flex items-center gap-2">
-              <Badge variant="secondary" className={statusColor(o.status)}>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="outline" className={statusBadgeClass(o.status)}>
                 {o.status}
               </Badge>
+              <span className="text-xs text-muted-foreground">#{o.id.slice(0, 8)}</span>
               {o.profiles?.full_name && (
-                <span className="font-medium text-sm">{o.profiles.full_name}</span>
+                <span className="text-sm font-medium">{o.profiles.full_name}</span>
               )}
             </div>
-            <span className="text-[10px] text-muted-foreground">
+            <p className="mt-1 text-xs text-muted-foreground">
               {new Date(o.created_at).toLocaleString()}
-            </span>
+            </p>
           </div>
         </div>
-        <span className="font-semibold">₹{Number(o.total).toFixed(2)}</span>
+        <div className="text-right">
+          <p className="font-semibold tabular-nums">₹{Number(o.total).toFixed(2)}</p>
+          <p className="text-xs text-muted-foreground">
+            {o.food_order_items.length} item{o.food_order_items.length === 1 ? "" : "s"}
+          </p>
+        </div>
       </div>
-      <ul className="mt-2 space-y-1 text-sm">
-        {o.food_order_items.map((i) => (
-          <li key={i.id}>
-            {i.quantity} × {i.name}
-          </li>
-        ))}
-      </ul>
-      <p className="mt-2 text-sm text-muted-foreground">📍 {o.delivery_address}</p>
-      {o.notes && <p className="mt-1 text-sm text-muted-foreground">📝 {o.notes}</p>}
+
+      <div className="mt-3 rounded-lg bg-muted/30 px-3 py-2">
+        <ul className="space-y-1 text-sm">
+          {o.food_order_items.map((i) => (
+            <li key={i.id} className="flex items-center justify-between gap-3">
+              <span className="text-foreground">
+                <span className="text-muted-foreground">{i.quantity} ×</span> {i.name}
+              </span>
+              <span className="text-xs tabular-nums text-muted-foreground">
+                ₹{Number(i.price).toFixed(2)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="mt-3 space-y-1 text-sm text-muted-foreground">
+        <p className="flex items-start gap-2">
+          <span className="mt-0.5 shrink-0">📍</span>
+          <span>{o.delivery_address}</span>
+        </p>
+        {o.notes && (
+          <p className="flex items-start gap-2">
+            <span className="mt-0.5 shrink-0">📝</span>
+            <span>{o.notes}</span>
+          </p>
+        )}
+      </div>
+
       {showActions && (
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2 border-t pt-3">
           {NEXT[o.status] && (
-            <Button size="sm" className="min-h-11" onClick={() => advance(o)}>
+            <Button size="sm" className="min-h-9" onClick={() => advance(o)}>
               Mark as {NEXT[o.status]}
             </Button>
           )}
           {["pending", "accepted"].includes(o.status) && (
-            <Button size="sm" variant="destructive" className="min-h-11" onClick={() => reject(o)}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="min-h-9 border-rose-200 text-rose-700 hover:bg-rose-50 hover:text-rose-800 dark:border-rose-900 dark:text-rose-300 dark:hover:bg-rose-950/30"
+              onClick={() => reject(o)}
+            >
               Reject
             </Button>
           )}
           {o.profiles?.phone ? (
-            <Button size="sm" variant="outline" className="min-h-11" asChild>
+            <Button size="sm" variant="outline" className="min-h-9" asChild>
               <a href={`tel:${o.profiles.phone}`}>
                 <Phone className="mr-2 h-4 w-4" /> Call customer
               </a>
@@ -227,24 +259,25 @@ function HotelOrders() {
             <Button
               size="sm"
               variant="outline"
-              className="min-h-11 opacity-50 cursor-not-allowed"
+              className="min-h-9 opacity-50 cursor-not-allowed"
               disabled
             >
               <Phone className="mr-2 h-4 w-4" /> Phone number unavailable
             </Button>
           )}
-          <Button size="sm" variant="outline" className="min-h-11" onClick={() => setChatOrder(o)}>
+          <Button size="sm" variant="outline" className="min-h-9" onClick={() => setChatOrder(o)}>
             <MessageSquare className="mr-2 h-4 w-4" /> Chat
           </Button>
           <Button
             size="sm"
-            variant="outline"
-            className="min-h-11"
-            onClick={() =>
+            variant="ghost"
+            className="min-h-9 text-muted-foreground"
+            onClick={() => {
               navigator.clipboard?.writeText(
                 "Hi, your order is being prepared. We will update you shortly.",
-              )
-            }
+              );
+              toast.success("Quick reply copied");
+            }}
           >
             Copy quick reply
           </Button>
@@ -253,13 +286,19 @@ function HotelOrders() {
     </div>
   );
 
-  const renderOrderList = (list: Order[]) =>
+  const renderOrderList = (list: Order[], showActions: boolean) =>
     list.length === 0 ? (
-      <p className="mt-8 rounded-2xl border bg-card p-12 text-center text-muted-foreground">
-        No orders in this queue.
-      </p>
+      <div className="mt-6 rounded-xl border border-dashed bg-card p-10 text-center">
+        <ShoppingBag className="mx-auto h-8 w-8 text-muted-foreground/40" />
+        <p className="mt-3 font-medium">No orders in this queue</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          New orders will appear here automatically.
+        </p>
+      </div>
     ) : (
-      <div className="mt-4 space-y-3">{list.map((o) => renderOrderCard(o, true))}</div>
+      <div className="mt-4 grid gap-4 xl:grid-cols-2">
+        {list.map((o) => renderOrderCard(o, showActions))}
+      </div>
     );
 
   const mapOrders: MapOrder[] = orders
@@ -281,15 +320,19 @@ function HotelOrders() {
       allowed={["hotel_manager", "admin"]}
       hasAny={roles.includes("hotel_manager") || roles.includes("admin")}
     >
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="page-shell mx-auto max-w-7xl">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold">Restaurant orders</h1>
-            <p className="text-sm text-muted-foreground">Auto-refreshes every 12 seconds.</p>
+            <p className="eyebrow">Hotel operations</p>
+            <h1 className="page-title mt-1">Restaurant orders</h1>
+            <p className="page-subtitle">
+              Track incoming orders, update statuses, and coordinate delivery. Auto-refreshes every
+              12 seconds.
+            </p>
           </div>
           <Button
             variant="outline"
-            className="min-h-11"
+            className="min-h-10 self-start"
             onClick={() => setAlertsEnabled((value) => !value)}
           >
             {alertsEnabled ? (
@@ -300,145 +343,181 @@ function HotelOrders() {
             {alertsEnabled ? "Alerts on" : "Alerts off"}
           </Button>
         </div>
+
         {loading ? (
-          <div className="mt-6 space-y-3">
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-28 w-full" />
-            <Skeleton className="h-28 w-full" />
+          <div className="mt-6 space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className="h-28 rounded-xl" />
+              ))}
+            </div>
+            <Skeleton className="h-40 w-full rounded-xl" />
+            <Skeleton className="h-40 w-full rounded-xl" />
           </div>
         ) : (
           <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-6">
-            <div className="grid gap-3 md:grid-cols-4">
-              <div className="rounded-lg border bg-card p-4">
-                <p className="text-xs text-muted-foreground">Today orders</p>
-                <p className="mt-1 text-2xl font-bold">{todayOrders.length}</p>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="metric-card">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-medium text-muted-foreground">Today orders</p>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <ShoppingBag className="h-4 w-4" />
+                  </span>
+                </div>
+                <p className="mt-3 text-3xl font-bold tracking-tight">{todayOrders.length}</p>
+                <p className="mt-1 text-xs text-muted-foreground">Received today</p>
               </div>
-              <div className="rounded-lg border bg-card p-4">
-                <p className="text-xs text-muted-foreground">Today sales</p>
-                <p className="mt-1 flex items-center text-2xl font-bold">
-                  <IndianRupee className="h-5 w-5" />
-                  {todaySales.toFixed(0)}
-                </p>
+              <div className="metric-card">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-medium text-muted-foreground">Today sales</p>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
+                    <IndianRupee className="h-4 w-4" />
+                  </span>
+                </div>
+                <p className="mt-3 text-3xl font-bold tracking-tight">₹{todaySales.toFixed(0)}</p>
+                <p className="mt-1 text-xs text-muted-foreground">Gross order value</p>
               </div>
-              <div className="rounded-lg border bg-card p-4">
-                <p className="text-xs text-muted-foreground">New orders</p>
-                <p className="mt-1 text-2xl font-bold">{pendingOrders.length}</p>
+              <div className="metric-card">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-medium text-muted-foreground">New orders</p>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600">
+                    <Bell className="h-4 w-4" />
+                  </span>
+                </div>
+                <p className="mt-3 text-3xl font-bold tracking-tight">{pendingOrders.length}</p>
+                <p className="mt-1 text-xs text-muted-foreground">Awaiting acceptance</p>
               </div>
-              <div className="rounded-lg border bg-card p-4">
-                <p className="text-xs text-muted-foreground">Prep load</p>
-                <p className="mt-1 flex items-center text-2xl font-bold">
-                  <Clock className="mr-1 h-5 w-5" />
-                  {avgPrep}m
-                </p>
+              <div className="metric-card">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-medium text-muted-foreground">Prep load</p>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600">
+                    <Clock className="h-4 w-4" />
+                  </span>
+                </div>
+                <p className="mt-3 text-3xl font-bold tracking-tight">{avgPrep}m</p>
+                <p className="mt-1 text-xs text-muted-foreground">Estimated kitchen load</p>
               </div>
             </div>
 
             {selected.size > 0 && (
-              <div className="mt-4 flex flex-wrap items-center gap-2 rounded-lg border bg-card p-3">
-                <span className="text-sm font-medium">{selected.size} selected</span>
-                <Button size="sm" onClick={() => bulkAdvance("accepted")}>
+              <div className="mt-5 flex flex-wrap items-center gap-2 rounded-xl border bg-card p-3 shadow-sm">
+                <span className="mr-2 text-sm font-medium">{selected.size} selected</span>
+                <Button size="sm" className="h-9" onClick={() => bulkAdvance("accepted")}>
                   Accept selected
                 </Button>
-                <Button size="sm" onClick={() => bulkAdvance("preparing")}>
-                  Move to preparing
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-9"
+                  onClick={() => bulkAdvance("preparing")}
+                >
+                  Start preparing
                 </Button>
-                <Button size="sm" onClick={() => bulkAdvance("ready")}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-9"
+                  onClick={() => bulkAdvance("ready")}
+                >
                   Mark ready
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-9 text-muted-foreground"
+                  onClick={() => setSelected(new Set())}
+                >
+                  Clear
                 </Button>
               </div>
             )}
 
-            <TabsList className="mt-4 flex-wrap">
-              <TabsTrigger value="active">All active ({orders.length})</TabsTrigger>
-              <TabsTrigger value="map">
-                <MapIcon className="mr-2 h-4 w-4" /> Map View
+            <TabsList className="mt-6 flex h-auto w-full flex-wrap justify-start gap-1 rounded-xl bg-muted/60 p-1">
+              <TabsTrigger value="active" className="rounded-lg px-3 py-2">
+                Active ({orders.length})
               </TabsTrigger>
-              <TabsTrigger value="new">New ({pendingOrders.length})</TabsTrigger>
-              <TabsTrigger value="accepted">Accepted ({acceptedOrders.length})</TabsTrigger>
-              <TabsTrigger value="preparing">Preparing ({preparingOrders.length})</TabsTrigger>
-              <TabsTrigger value="ready">Ready ({readyOrders.length})</TabsTrigger>
-              <TabsTrigger value="today">Today ({todayOrders.length})</TabsTrigger>
-              <TabsTrigger value="history">Order History ({history.length})</TabsTrigger>
+              <TabsTrigger value="pending" className="rounded-lg px-3 py-2">
+                Pending ({pendingOrders.length})
+              </TabsTrigger>
+              <TabsTrigger value="accepted" className="rounded-lg px-3 py-2">
+                Accepted ({acceptedOrders.length})
+              </TabsTrigger>
+              <TabsTrigger value="preparing" className="rounded-lg px-3 py-2">
+                Preparing ({preparingOrders.length})
+              </TabsTrigger>
+              <TabsTrigger value="ready" className="rounded-lg px-3 py-2">
+                Ready ({readyOrders.length})
+              </TabsTrigger>
+              <TabsTrigger value="map" className="rounded-lg px-3 py-2">
+                <MapIcon className="mr-1.5 h-4 w-4" />
+                Map
+              </TabsTrigger>
+              <TabsTrigger value="history" className="rounded-lg px-3 py-2">
+                History
+              </TabsTrigger>
             </TabsList>
 
-            <TabsContent value="active">{renderOrderList(orders)}</TabsContent>
+            <TabsContent value="active">{renderOrderList(orders, true)}</TabsContent>
+            <TabsContent value="pending">{renderOrderList(pendingOrders, true)}</TabsContent>
+            <TabsContent value="accepted">{renderOrderList(acceptedOrders, true)}</TabsContent>
+            <TabsContent value="preparing">{renderOrderList(preparingOrders, true)}</TabsContent>
+            <TabsContent value="ready">{renderOrderList(readyOrders, true)}</TabsContent>
             <TabsContent value="map">
-              <div className="mt-4 space-y-4">
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    variant={mapFilter === "all" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setMapFilter("all")}
-                  >
-                    All
-                  </Button>
-                  <Button
-                    variant={mapFilter === "pending" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setMapFilter("pending")}
-                  >
-                    New
-                  </Button>
-                  <Button
-                    variant={mapFilter === "accepted" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setMapFilter("accepted")}
-                  >
-                    Accepted
-                  </Button>
-                  <Button
-                    variant={mapFilter === "preparing" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setMapFilter("preparing")}
-                  >
-                    Preparing
-                  </Button>
-                  <Button
-                    variant={mapFilter === "ready" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setMapFilter("ready")}
-                  >
-                    Ready
-                  </Button>
+              <div className="mt-4 surface-card p-4">
+                <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h3 className="font-semibold">Delivery locations</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Active orders with a delivery location.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {["all", "pending", "accepted", "preparing", "ready"].map((status) => (
+                      <Button
+                        key={status}
+                        size="sm"
+                        variant={mapFilter === status ? "default" : "outline"}
+                        className="h-8 capitalize"
+                        onClick={() => setMapFilter(status)}
+                      >
+                        {status}
+                      </Button>
+                    ))}
+                  </div>
                 </div>
-                <OrdersMap orders={mapOrders} height={600} />
+                <OrdersMap orders={mapOrders} height={500} />
               </div>
             </TabsContent>
-            <TabsContent value="new">{renderOrderList(pendingOrders)}</TabsContent>
-            <TabsContent value="accepted">{renderOrderList(acceptedOrders)}</TabsContent>
-            <TabsContent value="preparing">{renderOrderList(preparingOrders)}</TabsContent>
-            <TabsContent value="ready">{renderOrderList(readyOrders)}</TabsContent>
-            <TabsContent value="today">{renderOrderList(todayOrders)}</TabsContent>
-
             <TabsContent value="history">
               {loadingHistory ? (
-                <p className="mt-8 text-muted-foreground">Loading history...</p>
-              ) : history.length === 0 ? (
-                <p className="mt-8 rounded-2xl border bg-card p-12 text-center text-muted-foreground">
-                  No order history yet.
-                </p>
-              ) : (
                 <div className="mt-4 space-y-3">
-                  <div className="mb-4 rounded-lg bg-muted p-3 text-sm">
-                    Showing completed, delivered, and cancelled orders.
-                  </div>
-                  {history
-                    .filter((o) => ["completed", "delivered", "cancelled"].includes(o.status))
-                    .map((o) => renderOrderCard(o, false))}
+                  <Skeleton className="h-28 w-full rounded-xl" />
+                  <Skeleton className="h-28 w-full rounded-xl" />
                 </div>
+              ) : (
+                renderOrderList(history, false)
               )}
             </TabsContent>
           </Tabs>
         )}
+
+        <Dialog open={!!chatOrder} onOpenChange={(open) => !open && setChatOrder(null)}>
+          <DialogContent className="sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle>
+                Order chat {chatOrder ? `#${chatOrder.id.slice(0, 8)}` : ""}
+              </DialogTitle>
+            </DialogHeader>
+            {chatOrder && (
+              <ChatPanel
+                kind="food"
+                serviceId={chatOrder.id}
+                title={`Chat with ${chatOrder.profiles?.full_name || "Customer"}`}
+              />
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
-      <Dialog open={!!chatOrder} onOpenChange={(open) => !open && setChatOrder(null)}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>Chat with {chatOrder?.profiles?.full_name || "Customer"}</DialogTitle>
-          </DialogHeader>
-          {chatOrder && <ChatPanel kind="food" serviceId={chatOrder.id} />}
-        </DialogContent>
-      </Dialog>
     </RoleGate>
   );
 }

@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { fieldErrors, loginPhonePasswordSchema, loginPhoneSchema } from "@/lib/validation";
 import { PhoneOtpVerification } from "@/components/phone-otp-verification";
+import { BrandLogo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -81,16 +82,11 @@ function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-transparent px-4 animate-fade-in-up">
-      <div className="w-full max-w-md rounded-2xl border bg-card/60 p-8 shadow-2xl backdrop-blur-xl">
-        <Link
-          to="/"
-          className="text-2xl font-extrabold bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent hover:opacity-90 transition-opacity"
-        >
-          Rweezy
-        </Link>
-        <h1 className="mt-6 text-2xl font-bold tracking-tight">Welcome back</h1>
-        <p className="text-sm text-muted-foreground">
+    <div className="auth-backdrop flex min-h-screen items-center justify-center px-4 py-12 animate-fade-in-up">
+      <div className="auth-card max-w-md">
+        <BrandLogo subtitle="Super app" />
+        <h1 className="mt-7 text-2xl font-bold tracking-tight">Welcome back</h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
           Sign in with your phone number using your password or a WhatsApp OTP.
         </p>
 
@@ -104,12 +100,12 @@ function LoginPage() {
           }}
           className="mt-6 space-y-4"
         >
-          <div className="grid grid-cols-2 gap-2 rounded-lg bg-muted/50 p-1 border border-white/5">
+          <div className="grid grid-cols-2 gap-1 rounded-lg border bg-muted/60 p-1">
             <Button
               type="button"
               variant={mode === "password" ? "default" : "ghost"}
               onClick={() => setMode("password")}
-              className="btn-interactive text-xs"
+              className="btn-interactive h-8 text-xs shadow-none"
             >
               Password
             </Button>
@@ -117,7 +113,7 @@ function LoginPage() {
               type="button"
               variant={mode === "otp" ? "default" : "ghost"}
               onClick={() => setMode("otp")}
-              className="btn-interactive text-xs"
+              className="btn-interactive h-8 text-xs shadow-none"
             >
               Phone OTP
             </Button>
@@ -126,7 +122,7 @@ function LoginPage() {
           <div className="space-y-2">
             <Label htmlFor="phone">Phone number</Label>
             <div className="flex gap-2">
-              <div className="flex items-center justify-center rounded-md border bg-muted px-3 text-sm font-medium">
+              <div className="flex h-10 items-center justify-center rounded-lg border bg-muted px-3 text-sm font-medium">
                 +91
               </div>
               <Input

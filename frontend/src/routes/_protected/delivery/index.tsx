@@ -4,12 +4,13 @@ import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { RoleGate } from "@/components/coming-soon";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api } from "@/lib/api";
 import { useAlertsPreference } from "@/hooks/use-alerts-preference";
-import { Bell, BellOff, Filter, Map as MapIcon, History } from "lucide-react";
+import { Bell, BellOff, Filter, Map as MapIcon, History, MapPin } from "lucide-react";
 import { OrdersMap, MapOrder } from "@/components/orders-map";
 
 export const Route = createFileRoute("/_protected/delivery/")({
@@ -23,6 +24,8 @@ type FoodOrder = {
   delivery_address: string;
   delivery_lat?: number;
   delivery_lng?: number;
+  pickup_lat?: number | null;
+  pickup_lng?: number | null;
   created_at: string;
   restaurants: { name: string } | null;
   profiles?: { full_name: string; phone: string };
@@ -35,6 +38,8 @@ type GroceryOrder = {
   delivery_address: string;
   delivery_lat?: number;
   delivery_lng?: number;
+  pickup_lat?: number | null;
+  pickup_lng?: number | null;
   created_at: string;
   grocery_stores: { name: string } | null;
   profiles?: { full_name: string; phone: string };
@@ -157,8 +162,8 @@ function DeliveryAvailable() {
       id: o.id,
       lat: o.delivery_lat || 0,
       lng: o.delivery_lng || 0,
-      pickupLat: o.pickup_lat,
-      pickupLng: o.pickup_lng,
+      pickupLat: o.pickup_lat ?? undefined,
+      pickupLng: o.pickup_lng ?? undefined,
       customerName: o.profiles?.full_name,
       customerPhone: o.profiles?.phone,
       status: o.status,
@@ -170,8 +175,8 @@ function DeliveryAvailable() {
       id: o.id,
       lat: o.delivery_lat || 0,
       lng: o.delivery_lng || 0,
-      pickupLat: o.pickup_lat,
-      pickupLng: o.pickup_lng,
+      pickupLat: o.pickup_lat ?? undefined,
+      pickupLng: o.pickup_lng ?? undefined,
       customerName: o.profiles?.full_name,
       customerPhone: o.profiles?.phone,
       status: o.status,
@@ -183,8 +188,8 @@ function DeliveryAvailable() {
       id: o.id,
       lat: o.delivery_lat || 0,
       lng: o.delivery_lng || 0,
-      pickupLat: o.pickup_lat,
-      pickupLng: o.pickup_lng,
+      pickupLat: o.pickup_lat ?? undefined,
+      pickupLng: o.pickup_lng ?? undefined,
       customerName: o.profiles?.full_name,
       customerPhone: o.profiles?.phone,
       status: o.status,
@@ -196,8 +201,8 @@ function DeliveryAvailable() {
       id: o.id,
       lat: o.delivery_lat || 0,
       lng: o.delivery_lng || 0,
-      pickupLat: o.pickup_lat,
-      pickupLng: o.pickup_lng,
+      pickupLat: o.pickup_lat ?? undefined,
+      pickupLng: o.pickup_lng ?? undefined,
       customerName: o.profiles?.full_name,
       customerPhone: o.profiles?.phone,
       status: o.status,
@@ -214,26 +219,31 @@ function DeliveryAvailable() {
 
   const renderHistory = (list: (FoodOrder | GroceryOrder)[]) =>
     list.length === 0 ? (
-      <p className="mt-8 rounded-2xl border bg-card p-12 text-center text-muted-foreground">
+      <div className="mt-6 rounded-xl border border-dashed bg-card p-10 text-center text-sm text-muted-foreground shadow-sm">
         No completed deliveries found.
-      </p>
+      </div>
     ) : (
       <div className="mt-4 space-y-3">
         {list.map((o) => (
-          <div key={o.id} className="rounded-xl border bg-card p-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold">
-                {"restaurants" in o
-                  ? `🍽️ ${o.restaurants?.name ?? "Restaurant"}`
-                  : `🛒 ${o.grocery_stores?.name ?? "Store"}`}
-              </h3>
-              <Badge variant="secondary" className="capitalize">
-                {o.status}
+          <div key={o.id} className="rounded-xl border bg-card p-4 shadow-sm">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="font-semibold">
+                  {"restaurants" in o
+                    ? (o.restaurants?.name ?? "Restaurant")
+                    : (o.grocery_stores?.name ?? "Store")}
+                </h3>
+                <p className="mt-1 flex items-start gap-1.5 text-sm text-muted-foreground">
+                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span>{o.delivery_address}</span>
+                </p>
+              </div>
+              <Badge variant="secondary" className="shrink-0 capitalize">
+                {o.status.replace(/_/g, " ")}
               </Badge>
             </div>
-            <p className="mt-1 text-sm text-muted-foreground">📍 {o.delivery_address}</p>
-            <div className="mt-2 flex items-center justify-between">
-              <span className="font-medium">₹{Number(o.total).toFixed(2)}</span>
+            <div className="mt-3 flex items-center justify-between border-t pt-3">
+              <span className="font-semibold tabular-nums">₹{Number(o.total).toFixed(2)}</span>
               <span className="text-xs text-muted-foreground">
                 {new Date(o.created_at).toLocaleDateString()}
               </span>
@@ -252,18 +262,18 @@ function DeliveryAvailable() {
         roles.includes("all_in_one_partner")
       }
     >
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="page-shell mx-auto max-w-7xl">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold">Available deliveries</h1>
-            <p className="text-muted-foreground">
-              Auto-refreshes every 12 seconds. Select multiple jobs from nearby pickups when
-              possible.
+            <p className="eyebrow">Delivery</p>
+            <h1 className="page-title mt-1">Available deliveries</h1>
+            <p className="page-subtitle">
+              Auto-refreshes every 12 seconds. Pick up nearby jobs and manage them from one place.
             </p>
           </div>
           <Button
-            variant="outline"
-            className="min-h-11"
+            variant={alertsEnabled ? "outline" : "secondary"}
+            className="min-h-11 w-fit"
             onClick={() => setAlertsEnabled((value) => !value)}
           >
             {alertsEnabled ? (
@@ -275,27 +285,37 @@ function DeliveryAvailable() {
           </Button>
         </div>
 
-        <div className="mt-6 grid gap-3 rounded-lg border bg-card p-3 sm:grid-cols-[1fr_auto_auto]">
-          <div className="flex items-center gap-2 text-sm font-medium">
-            <Filter className="h-4 w-4" /> Job filters
+        <div className="mt-6 grid gap-3 rounded-xl border bg-card p-4 shadow-sm sm:grid-cols-[auto_1fr_auto] sm:items-end">
+          <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground sm:pb-3">
+            <Filter className="h-4 w-4" /> Filters
           </div>
-          <Input
-            type="number"
-            value={minAmount}
-            onChange={(event) => setMinAmount(Number(event.target.value))}
-            className="min-h-11"
-            aria-label="Minimum order amount"
-            placeholder="Minimum amount"
-          />
-          <select
-            value={sortBy}
-            onChange={(event) => setSortBy(event.target.value as "newest" | "amount")}
-            className="min-h-11 rounded-md border bg-background px-3 text-sm"
-            aria-label="Sort jobs"
-          >
-            <option value="newest">Newest first</option>
-            <option value="amount">Highest amount</option>
-          </select>
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
+              Minimum amount (₹)
+            </label>
+            <Input
+              type="number"
+              value={minAmount}
+              onChange={(event) => setMinAmount(Number(event.target.value))}
+              className="min-h-11"
+              aria-label="Minimum order amount"
+              placeholder="0"
+            />
+          </div>
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
+              Sort by
+            </label>
+            <select
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value as "newest" | "amount")}
+              className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm sm:min-w-[180px]"
+              aria-label="Sort jobs"
+            >
+              <option value="newest">Newest first</option>
+              <option value="amount">Highest amount</option>
+            </select>
+          </div>
         </div>
 
         <Tabs defaultValue="orders" className="mt-6">
@@ -310,7 +330,9 @@ function DeliveryAvailable() {
 
           <TabsContent value="orders">
             <div className="mt-4 space-y-6">
-              <OrdersMap orders={mapOrders} onAccept={handleAccept} height={600} />
+              <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+                <OrdersMap orders={mapOrders} onAccept={handleAccept} height={520} />
+              </div>
 
               <Tabs defaultValue="food">
                 <TabsList>
@@ -321,9 +343,12 @@ function DeliveryAvailable() {
                   {loading ? (
                     <p className="mt-4 text-muted-foreground">Loading...</p>
                   ) : visibleFood.length === 0 ? (
-                    <p className="mt-8 rounded-2xl border bg-card p-12 text-center text-muted-foreground">
-                      No food jobs right now.
-                    </p>
+                    <div className="mt-6 rounded-xl border border-dashed bg-card p-10 text-center shadow-sm">
+                      <p className="font-medium">No food jobs right now</p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        New ready orders will appear here automatically.
+                      </p>
+                    </div>
                   ) : (
                     <div className="mt-4 space-y-3">
                       {selectedFood.size > 0 && (
@@ -332,39 +357,45 @@ function DeliveryAvailable() {
                         </Button>
                       )}
                       {visibleFood.map((o) => (
-                        <div key={o.id} className="rounded-xl border bg-card p-4">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
+                        <div key={o.id} className="rounded-xl border bg-card p-4 shadow-sm">
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                            <div className="flex min-w-0 items-start gap-3">
                               <Checkbox
                                 checked={selectedFood.has(o.id)}
                                 onCheckedChange={() => toggleFood(o.id)}
                                 aria-label={`Select food job ${o.id.slice(0, 8)}`}
+                                className="mt-1"
                               />
-                              <h3 className="font-semibold">
-                                🍽️ {o.restaurants?.name ?? "Restaurant"}
-                              </h3>
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <h3 className="font-semibold">
+                                    {o.restaurants?.name ?? "Restaurant"}
+                                  </h3>
+                                  <Badge variant="secondary" className="capitalize">
+                                    {o.status.replace(/_/g, " ")}
+                                  </Badge>
+                                </div>
+                                <p className="mt-1.5 flex items-start gap-1.5 text-sm text-muted-foreground">
+                                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                                  <span>{o.delivery_address}</span>
+                                </p>
+                                <p className="mt-2 text-base font-semibold tabular-nums">
+                                  ${Number(o.total).toFixed(2)}
+                                </p>
+                              </div>
                             </div>
-                            <span className="text-xs rounded-full bg-secondary px-2 py-1">
-                              {o.status}
-                            </span>
-                          </div>
-                          <p className="mt-1 text-sm text-muted-foreground">
-                            📍 {o.delivery_address}
-                          </p>
-                          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                            <span className="font-medium">${Number(o.total).toFixed(2)}</span>
-                            <div className="flex gap-2">
+                            <div className="flex shrink-0 gap-2 sm:flex-col sm:items-stretch">
                               <Button
                                 size="sm"
-                                className="min-h-11"
+                                className="min-h-10"
                                 onClick={() => acceptFood(o.id)}
                               >
-                                Accept
+                                Accept job
                               </Button>
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="min-h-11"
+                                className="min-h-10"
                                 onClick={() => decline("Food job")}
                               >
                                 Decline
@@ -380,9 +411,12 @@ function DeliveryAvailable() {
                   {loading ? (
                     <p className="mt-4 text-muted-foreground">Loading...</p>
                   ) : visibleGrocery.length === 0 ? (
-                    <p className="mt-8 rounded-2xl border bg-card p-12 text-center text-muted-foreground">
-                      No grocery jobs right now.
-                    </p>
+                    <div className="mt-6 rounded-xl border border-dashed bg-card p-10 text-center shadow-sm">
+                      <p className="font-medium">No grocery jobs right now</p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        New ready orders will appear here automatically.
+                      </p>
+                    </div>
                   ) : (
                     <div className="mt-4 space-y-3">
                       {selectedGrocery.size > 0 && (
@@ -391,39 +425,45 @@ function DeliveryAvailable() {
                         </Button>
                       )}
                       {visibleGrocery.map((o) => (
-                        <div key={o.id} className="rounded-xl border bg-card p-4">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
+                        <div key={o.id} className="rounded-xl border bg-card p-4 shadow-sm">
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                            <div className="flex min-w-0 items-start gap-3">
                               <Checkbox
                                 checked={selectedGrocery.has(o.id)}
                                 onCheckedChange={() => toggleGrocery(o.id)}
                                 aria-label={`Select grocery job ${o.id.slice(0, 8)}`}
+                                className="mt-1"
                               />
-                              <h3 className="font-semibold">
-                                🛒 {o.grocery_stores?.name ?? "Store"}
-                              </h3>
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <h3 className="font-semibold">
+                                    {o.grocery_stores?.name ?? "Store"}
+                                  </h3>
+                                  <Badge variant="secondary" className="capitalize">
+                                    {o.status.replace(/_/g, " ")}
+                                  </Badge>
+                                </div>
+                                <p className="mt-1.5 flex items-start gap-1.5 text-sm text-muted-foreground">
+                                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                                  <span>{o.delivery_address}</span>
+                                </p>
+                                <p className="mt-2 text-base font-semibold tabular-nums">
+                                  ₹{Number(o.total).toFixed(2)}
+                                </p>
+                              </div>
                             </div>
-                            <span className="text-xs rounded-full bg-secondary px-2 py-1">
-                              {o.status}
-                            </span>
-                          </div>
-                          <p className="mt-1 text-sm text-muted-foreground">
-                            📍 {o.delivery_address}
-                          </p>
-                          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                            <span className="font-medium">₹{Number(o.total).toFixed(2)}</span>
-                            <div className="flex gap-2">
+                            <div className="flex shrink-0 gap-2 sm:flex-col sm:items-stretch">
                               <Button
                                 size="sm"
-                                className="min-h-11"
+                                className="min-h-10"
                                 onClick={() => acceptGrocery(o.id)}
                               >
-                                Accept
+                                Accept job
                               </Button>
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="min-h-11"
+                                className="min-h-10"
                                 onClick={() => decline("Grocery job")}
                               >
                                 Decline

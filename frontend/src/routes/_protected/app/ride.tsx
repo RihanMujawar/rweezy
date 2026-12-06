@@ -11,7 +11,7 @@ import { OrderReceipt, type ReceiptData } from "@/components/order-receipt";
 import { SavedAddressPicker } from "@/components/saved-address-picker";
 import { PriceBreakdown } from "@/components/price-breakdown";
 import { toast } from "sonner";
-import { Car, Bike, Zap } from "lucide-react";
+import { Car, Bike, Zap, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 
@@ -106,114 +106,126 @@ function BookRide() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="flex items-center gap-2">
-        <Bike className="h-6 w-6" />
-        <h1 className="text-2xl font-bold">Book a ride</h1>
-      </div>
-      <p className="text-sm text-muted-foreground">
-        Tap the map for pickup (green) then drop (red).
-      </p>
-
-      <div className="mt-4">
-        {mounted ? (
-          <PickerMap
-            pickup={pickup}
-            drop={drop}
-            onChange={({ pickup: p, drop: d }) => {
-              setPickup(p);
-              setDrop(d);
-            }}
-            onAddressChange={(kind, address) => {
-              if (kind === "pickup") setPickupAddress(address);
-              else setDropAddress(address);
-            }}
-            height={380}
-          />
-        ) : (
-          <div className="h-[380px] rounded-xl border bg-muted" />
-        )}
+    <div className="page-shell mx-auto max-w-6xl">
+      <div>
+        <p className="eyebrow">Rides</p>
+        <h1 className="page-title mt-1">Book a ride</h1>
+        <p className="page-subtitle">Tap the map for pickup (green) then drop (red).</p>
       </div>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <SavedAddressPicker
-            onSelect={({ address, location }) => {
-              setPickupAddress(address);
-              if (location) setPickup(location);
-            }}
-          />
-          <Label>Pickup address</Label>
-          <Input
-            value={pickupAddress}
-            onChange={(e) => setPickupAddress(e.target.value)}
-            placeholder="Where to pick up?"
-          />
+      <div className="mt-6 grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="min-w-0 space-y-4">
+          <div className="overflow-hidden rounded-xl border bg-card p-2 shadow-sm">
+            {mounted ? (
+              <PickerMap
+                pickup={pickup}
+                drop={drop}
+                onChange={({ pickup: p, drop: d }) => {
+                  setPickup(p);
+                  setDrop(d);
+                }}
+                onAddressChange={(kind, address) => {
+                  if (kind === "pickup") setPickupAddress(address);
+                  else setDropAddress(address);
+                }}
+                height={380}
+              />
+            ) : (
+              <div className="h-[380px] rounded-lg border bg-muted" />
+            )}
+          </div>
+
+          <div className="rounded-xl border bg-card p-5 shadow-sm">
+            <div className="flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                <MapPin className="h-4 w-4 text-primary" />
+              </span>
+              <h2 className="font-semibold tracking-tight">Route details</h2>
+            </div>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <SavedAddressPicker
+                  onSelect={({ address, location }) => {
+                    setPickupAddress(address);
+                    if (location) setPickup(location);
+                  }}
+                />
+                <Label>Pickup address</Label>
+                <Input
+                  value={pickupAddress}
+                  onChange={(e) => setPickupAddress(e.target.value)}
+                  placeholder="Where to pick up?"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Drop address</Label>
+                <Input
+                  value={dropAddress}
+                  onChange={(e) => setDropAddress(e.target.value)}
+                  placeholder="Where to go?"
+                />
+              </div>
+            </div>
+            <div className="mt-4 space-y-2">
+              <Label>Notes (optional)</Label>
+              <Textarea
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Anything the rider should know?"
+              />
+            </div>
+          </div>
         </div>
-        <div className="space-y-2">
-          <Label>Drop address</Label>
-          <Input
-            value={dropAddress}
-            onChange={(e) => setDropAddress(e.target.value)}
-            placeholder="Where to go?"
-          />
+
+        <div className="min-w-0 space-y-4 lg:sticky lg:top-6 lg:self-start">
+          <div className="rounded-xl border bg-card p-5 shadow-sm">
+            <h2 className="font-semibold tracking-tight">Choose vehicle</h2>
+            <div className="mt-3 grid grid-cols-3 gap-2.5">
+              {VEHICLES.map((v) => {
+                const Icon = v.icon;
+                const selected = vehicle === v.id;
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onClick={() => setVehicle(v.id)}
+                    className={cn(
+                      "btn-interactive rounded-lg border bg-card p-3 text-left transition-all",
+                      selected
+                        ? "border-primary bg-primary/5 ring-1 ring-primary/30"
+                        : "hover:border-primary/25 hover:bg-accent/40",
+                    )}
+                  >
+                    <Icon
+                      className={cn("h-5 w-5", selected ? "text-primary" : "text-muted-foreground")}
+                    />
+                    <div className="mt-2 text-sm font-semibold">{v.label}</div>
+                    <div className="text-xs text-muted-foreground">ETA {v.eta}</div>
+                    <div className="mt-1 text-sm font-bold">₹{fareFor(v.id) || "--"}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <div>
+              <h2 className="font-semibold tracking-tight">Fare estimate</h2>
+              <div className="mt-1 text-sm text-muted-foreground">Distance: {km.toFixed(2)} km</div>
+            </div>
+            <PriceBreakdown
+              lines={[
+                { label: `Fare (${vehicle})`, amount: fare - deliveryFee },
+                { label: "Platform fee", amount: deliveryFee },
+              ]}
+              total={fare}
+              paymentMethod="cash"
+            />
+            <Button className="w-full" onClick={book} disabled={placing || !pickup || !drop}>
+              {placing ? "Requesting..." : `Request ${vehicle}`}
+            </Button>
+          </div>
         </div>
-      </div>
-
-      <div className="mt-6">
-        <Label className="mb-2 block">Choose vehicle</Label>
-        <div className="grid grid-cols-3 gap-3">
-          {VEHICLES.map((v) => {
-            const Icon = v.icon;
-            const selected = vehicle === v.id;
-            return (
-              <button
-                key={v.id}
-                type="button"
-                onClick={() => setVehicle(v.id)}
-                className={cn(
-                  "rounded-2xl border bg-card p-4 text-left transition-all btn-interactive",
-                  selected
-                    ? "border-primary ring-2 ring-primary scale-[1.02] shadow-md shadow-primary/10"
-                    : "hover:border-muted-foreground/40",
-                )}
-              >
-                <Icon className="h-7 w-7" />
-                <div className="mt-2 font-semibold">{v.label}</div>
-                <div className="text-xs text-muted-foreground">ETA {v.eta}</div>
-                <div className="mt-1 text-sm font-bold">₹{fareFor(v.id) || "--"}</div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="mt-4 space-y-2">
-        <Label>Notes (optional)</Label>
-        <Textarea
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          placeholder="Anything the rider should know?"
-        />
-      </div>
-
-      <div className="mt-6 rounded-2xl border bg-card p-6">
-        <div className="text-sm text-muted-foreground">Distance: {km.toFixed(2)} km</div>
-        <PriceBreakdown
-          lines={[
-            { label: `Fare (${vehicle})`, amount: fare - deliveryFee },
-            { label: "Platform fee", amount: deliveryFee },
-          ]}
-          total={fare}
-          paymentMethod="cash"
-        />
-        <Button
-          className="sticky bottom-4 mt-4 w-full shadow-lg"
-          onClick={book}
-          disabled={placing || !pickup || !drop}
-        >
-          {placing ? "Requesting..." : `Request ${vehicle}`}
-        </Button>
       </div>
     </div>
   );
