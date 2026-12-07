@@ -157,7 +157,7 @@ export function MobileBottomNav() {
                 <Icon className={cn("h-[18px] w-[18px]", active && "stroke-[2.4]")} />
                 <span
                   className={cn(
-                    "max-w-full truncate text-[9px] leading-none tracking-tight",
+                    "max-w-full truncate text-[10px] leading-none tracking-tight",
                     active ? "font-bold" : "font-medium",
                   )}
                 >

@@ -34,6 +34,8 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-warm: var(--accent-warm);
+  --color-accent-warm-foreground: var(--accent-warm-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
@@ -71,6 +73,8 @@
   --muted-foreground: oklch(0.52 0.014 255);
   --accent: oklch(0.955 0.024 187);
   --accent-foreground: oklch(0.34 0.08 187);
+  --accent-warm: oklch(0.72 0.15 62);
+  --accent-warm-foreground: oklch(0.24 0.05 55);
   --destructive: oklch(0.58 0.2 27);
   --destructive-foreground: oklch(0.99 0.004 25);
   --border: oklch(0.912 0.006 250);
@@ -107,6 +111,8 @@
   --muted-foreground: oklch(0.72 0.012 250);
   --accent: oklch(0.285 0.035 187);
   --accent-foreground: oklch(0.9 0.035 185);
+  --accent-warm: oklch(0.78 0.13 65);
+  --accent-warm-foreground: oklch(0.2 0.04 55);
   --destructive: oklch(0.64 0.19 27);
   --destructive-foreground: oklch(0.99 0.004 25);
   --border: oklch(1 0 0 / 10%);
@@ -140,11 +146,9 @@
 
   body {
     background-color: var(--color-background);
-    background-image: radial-gradient(
-      ellipse 90% 45% at 50% -12%,
-      oklch(0.52 0.105 187 / 7%) 0%,
-      transparent 70%
-    );
+    background-image:
+      radial-gradient(ellipse 70% 45% at 12% -8%, oklch(0.52 0.105 187 / 10%) 0%, transparent 68%),
+      radial-gradient(ellipse 55% 40% at 92% 4%, oklch(0.72 0.15 62 / 8%) 0%, transparent 70%);
     background-attachment: fixed;
     color: var(--color-foreground);
     min-height: 100vh;
@@ -161,11 +165,9 @@
   }
 
   .dark body {
-    background-image: radial-gradient(
-      ellipse 90% 45% at 50% -12%,
-      oklch(0.73 0.1 185 / 6%) 0%,
-      transparent 70%
-    );
+    background-image:
+      radial-gradient(ellipse 70% 45% at 12% -8%, oklch(0.73 0.1 185 / 9%) 0%, transparent 68%),
+      radial-gradient(ellipse 55% 40% at 92% 4%, oklch(0.78 0.13 65 / 7%) 0%, transparent 70%);
   }
 
   h1,
@@ -190,7 +192,8 @@
 
   :focus-visible {
     outline: 2px solid var(--color-ring);
-    outline-offset: 2px;
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
   }
 }
 
@@ -275,17 +278,6 @@
     color: var(--color-muted-foreground);
   }
 
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-muted-foreground);
-  }
-
   .brand-mark {
     display: inline-flex;
     align-items: center;
@@ -322,6 +314,8 @@
   }
 
   .auth-card {
+    position: relative;
+    overflow: hidden;
     width: 100%;
     border-radius: var(--radius-2xl);
     border: 1px solid var(--color-border);
@@ -332,16 +326,208 @@
       0 30px 60px -30px oklch(0 0 0 / 30%);
   }
 
+  .auth-card::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-accent-warm));
+  }
+
   .auth-backdrop {
     background-image:
       radial-gradient(ellipse 60% 50% at 15% 0%, oklch(0.52 0.105 187 / 10%), transparent 70%),
-      radial-gradient(ellipse 50% 50% at 90% 100%, oklch(0.62 0.14 245 / 8%), transparent 70%);
+      radial-gradient(ellipse 50% 50% at 90% 100%, oklch(0.72 0.15 62 / 8%), transparent 70%),
+      radial-gradient(ellipse 50% 50% at 90% 0%, oklch(0.62 0.14 245 / 8%), transparent 70%);
+  }
+
+  .dark .auth-backdrop {
+    background-image:
+      radial-gradient(ellipse 60% 50% at 15% 0%, oklch(0.73 0.1 185 / 9%), transparent 70%),
+      radial-gradient(ellipse 50% 50% at 90% 100%, oklch(0.78 0.13 65 / 7%), transparent 70%),
+      radial-gradient(ellipse 50% 50% at 90% 0%, oklch(0.7 0.13 245 / 7%), transparent 70%);
   }
 }
 
 @utility liquid-gloss {
   position: relative;
   overflow: hidden;
+}
+
+/* ------------------------------------------------------------------ */
+/* Landing & marketing surfaces                                        */
+/* ------------------------------------------------------------------ */
+
+@layer components {
+  .aurora {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .aurora::before,
+  .aurora::after {
+    content: "";
+    position: absolute;
+    border-radius: 999px;
+    filter: blur(80px);
+    opacity: 0.55;
+  }
+
+  .aurora::before {
+    top: -22%;
+    left: -8%;
+    width: 34rem;
+    height: 34rem;
+    background: radial-gradient(circle, oklch(0.52 0.105 187 / 26%), transparent 65%);
+    animation: aurora-drift 18s ease-in-out infinite alternate;
+  }
+
+  .aurora::after {
+    top: -14%;
+    right: -12%;
+    width: 28rem;
+    height: 28rem;
+    background: radial-gradient(circle, oklch(0.72 0.15 62 / 22%), transparent 65%);
+    animation: aurora-drift 22s ease-in-out infinite alternate-reverse;
+  }
+
+  .dark .aurora::before {
+    background: radial-gradient(circle, oklch(0.73 0.1 185 / 20%), transparent 65%);
+  }
+
+  .dark .aurora::after {
+    background: radial-gradient(circle, oklch(0.78 0.13 65 / 14%), transparent 65%);
+  }
+
+  .hero-grid {
+    background-image:
+      linear-gradient(to right, var(--color-border) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black 20%, transparent 75%);
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black 20%, transparent 75%);
+    opacity: 0.5;
+  }
+
+  .text-gradient {
+    background: linear-gradient(
+      100deg,
+      var(--color-primary) 0%,
+      oklch(0.6 0.12 205) 55%,
+      var(--color-accent-warm) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-right: 0.05em;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border-radius: 999px;
+    border: 1px solid oklch(from var(--primary) l c h / 24%);
+    background: oklch(from var(--primary) l c h / 7%);
+    padding: 0.3rem 0.75rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--color-primary);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+  }
+
+  .step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.75rem;
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    box-shadow: 0 8px 20px -10px oklch(0.52 0.105 187 / 70%);
+  }
+
+  .stat-chip {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: oklch(from var(--card) l c h / 72%);
+    padding: 0.6rem 0.8rem;
+    backdrop-filter: blur(12px);
+  }
+
+  .stat-chip-value {
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .stat-chip-label {
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+  }
+
+  .feature-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-card);
+    padding: 1.25rem;
+    transition:
+      border-color 220ms ease,
+      box-shadow 220ms ease,
+      transform 220ms ease;
+  }
+
+  .feature-tile::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 3px;
+    border-radius: 999px 999px 0 0;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-accent-warm));
+    opacity: 0;
+    transition: opacity 220ms ease;
+  }
+
+  .feature-tile:hover {
+    border-color: oklch(from var(--primary) l c h / 32%);
+    box-shadow:
+      0 2px 4px oklch(0 0 0 / 4%),
+      0 22px 44px -26px oklch(0 0 0 / 32%);
+    transform: translateY(-3px);
+  }
+
+  .feature-tile:hover::before {
+    opacity: 1;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -396,6 +582,29 @@ header {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+@keyframes aurora-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(4%, 6%, 0) scale(1.12);
+  }
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-float {
+  animation: float-soft 6s ease-in-out infinite;
 }
 
 .animate-fade-in-up {

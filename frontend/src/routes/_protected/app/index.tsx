@@ -288,7 +288,7 @@ function AppHome() {
             animate={{ opacity: 1, y: 0 }}
             className="min-w-0"
           >
-            <p className="eyebrow">{greeting}</p>
+            <p className="eyebrow">Super app</p>
             <h1 className="mt-1.5 truncate text-2xl font-extrabold tracking-tight md:text-3xl">
               {greeting}, {displayName}
             </h1>
@@ -331,12 +331,17 @@ function AppHome() {
         </div>
 
         <div className="relative mt-6">
+          <label htmlFor="app-home-search" className="sr-only">
+            Search restaurants, dishes, groceries and more
+          </label>
           <SearchIcon className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
+            id="app-home-search"
+            type="search"
             placeholder="Search restaurants, dishes, groceries and more..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-12 rounded-xl border-border bg-card pl-10 pr-14 text-base shadow-sm"
+            className="h-12 rounded-xl border-border bg-card pl-10 pr-14 text-base shadow-sm transition-shadow focus-visible:shadow-md"
           />
           <Button
             size="icon"
@@ -414,7 +419,7 @@ function AppHome() {
               >
                 <Link
                   to={service.to}
-                  className="group flex h-full min-h-[150px] flex-col justify-between rounded-xl border bg-card p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+                  className="feature-tile group h-full min-h-[150px] justify-between"
                 >
                   <div className="flex items-start justify-between">
                     <span

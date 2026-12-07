@@ -170,12 +170,18 @@ export function AppSidebar() {
                         isActive={active}
                         tooltip={item.title}
                         className={cn(
-                          "h-9 rounded-lg px-2.5 text-[13px] font-medium text-foreground/75 transition-colors",
+                          "relative h-9 rounded-lg px-2.5 text-[13px] font-medium text-foreground/75 transition-colors",
                           "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                           active &&
                             "bg-sidebar-accent font-semibold text-sidebar-accent-foreground shadow-none",
                         )}
                       >
+                        {active && (
+                          <span
+                            className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full bg-primary"
+                            aria-hidden="true"
+                          />
+                        )}
                         <Link to={item.url} className="flex items-center gap-2.5">
                           <item.icon
                             className={cn(

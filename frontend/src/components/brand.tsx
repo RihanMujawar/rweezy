@@ -37,7 +37,7 @@ export function BrandLogo({
     <Link
       to="/"
       className={cn("group inline-flex items-center gap-2.5 rounded-lg outline-none", className)}
-      aria-label="Rweezy home"
+      aria-label={compact ? "Rweezy home" : undefined}
     >
       <BrandMark />
       {!compact && (
